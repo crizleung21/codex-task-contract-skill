@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### v0.5.1 Integrity Patch
 
-Status: development. No v0.5.1 release, CI, manual host-acceptance, or reviewer
+Status: release-candidate. No v0.5.1 release, CI, manual host-acceptance, or reviewer
 gate is claimed complete.
 
 #### Planned

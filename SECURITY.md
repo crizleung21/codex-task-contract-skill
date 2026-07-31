@@ -7,7 +7,7 @@ public use.
 
 | Version | Supported |
 |---|---|
-| Active `main` / v0.5.1 development target | Supported |
+| Active `main` / v0.5.1 release candidate | Supported |
 | Tagged v0.5.0 baseline | Security fixes assessed case by case |
 | Earlier pre-1.0 tags | Not supported |
 

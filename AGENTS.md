@@ -10,7 +10,7 @@ state acceptance criteria before execution.
 ## Release State
 
 - Released baseline: `v0.5.0`.
-- Active development target: `v0.5.1`.
+- Active release candidate: `v0.5.1`.
 - Behavior schema version for v0.5.1: `0.5.0-draft`.
 
 Read authoritative release values from `config/release.json`. Do not infer a

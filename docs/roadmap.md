@@ -87,7 +87,7 @@ Release goal: normalize contract mode taxonomy, implement semantic contract vali
 
 ## v0.5.1 — Integrity Patch
 
-Status: active development target.
+Status: active release-candidate target.
 
 Release goal: make validation, package parity, installation evidence,
 portability, and release status trustworthy without changing public

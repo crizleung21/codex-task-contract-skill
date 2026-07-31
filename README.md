@@ -11,7 +11,7 @@ iterative requests into explicit task contracts before execution.
 | Track | Version | State |
 |---|---|---|
 | Released baseline | [`v0.5.0`](https://github.com/crizleung21/codex-task-contract-skill/releases/tag/v0.5.0) | Published `2026-06-28T06:47:02Z`; immutable lightweight tag at `1f47e8bd676c56f7aeb07a8038a484e71587c71c` |
-| Active target | `v0.5.1` | Integrity patch in development; no release claim |
+| Active target | `v0.5.1` | Integrity patch at release candidate; not released |
 | Behavior schema | `0.5.0-draft` | Unchanged by v0.5.1 |
 | Next behavior release | `v0.6.0` | Planned after v0.5.1 |
 
