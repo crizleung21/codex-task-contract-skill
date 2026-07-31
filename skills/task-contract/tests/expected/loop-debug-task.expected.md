@@ -16,8 +16,7 @@ Modifiers: []
 8. Validation Method
 9. Stop Conditions
 10. Escalation Triggers
-11. Approval Gate, if high-impact execution is required
-12. Next Step
+11. Next Step
 
 ## Required Checks
 

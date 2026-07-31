@@ -1,0 +1,13 @@
+{
+  "schema_version": "0.5.0-draft",
+  "fixture_name": "invalid-mode",
+  "expected_base_mode": "Unknown Contract",
+  "expected_modifiers": [],
+  "required_sections": [
+    "Auto-Skeleton",
+    "Next Step"
+  ],
+  "required_checks": [
+    "Mode is recognized."
+  ]
+}

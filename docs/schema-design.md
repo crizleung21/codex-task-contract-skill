@@ -1,6 +1,7 @@
 # Schema Design
 
-Status: v0.5.0 draft schema documentation.
+Status: `0.5.0-draft` schema documentation retained by the active v0.5.1
+integrity patch.
 
 The schemas in `schemas/` describe the structural expectations for task contracts, Loop Contract Mode, subagent delegation contracts, expected fixture outputs, and local plugin package invariants.
 
@@ -27,12 +28,14 @@ These schemas are draft artifacts. They are not v1.0.0 frozen public contracts a
 ## Mode Taxonomy
 
 v0.5.0 normalizes the representation of task-contract modes from long arbitrary strings to a structured model:
+
 - `base_mode` (enum): `"Compact Contract"`, `"Full Contract"`, `"Loop Contract Mode"`
 - `modifiers` (array of enums): `"approval_gate"`, `"subagent_delegation"`
 
 ## Required Top-Level Schema Fields
 
 Each schema should include:
+
 - `$schema`
 - `$id` (repository-local URI or file-relative identifier)
 - `title`
@@ -53,4 +56,9 @@ The validator checks required schema files, JSON parsing, required top-level fie
 
 ## Release Boundary
 
-v0.5.0 refines draft schemas by normalizing mode taxonomy into `base_mode` and `modifiers`, and hardening subagent contract boundaries. v1.0.0 is the appropriate target for freezing a stable external contract schema.
+v0.5.0 refined draft schemas by normalizing mode taxonomy into `base_mode` and
+`modifiers`, and by hardening subagent contract boundaries. v0.5.1 validates
+the existing optional `schema_version` default without making it required or
+changing accepted instance shape. Behavior conditionals and
+`0.6.0-draft` belong to v0.6.0; v1.0.0 remains the appropriate target for a
+stable external schema freeze.

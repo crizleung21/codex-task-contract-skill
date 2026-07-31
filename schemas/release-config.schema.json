@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/crizleung21/codex-task-contract-skill/schemas/release-config.schema.json",
+  "title": "Codex Task Contract Skill release configuration",
+  "description": "The authoritative release metadata and repository-relative package paths.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "release_target",
+    "release_tag",
+    "release_status",
+    "baseline_tag",
+    "schema_version",
+    "skill_name",
+    "plugin_name",
+    "plugin_skills_path",
+    "canonical_skill_path",
+    "packaged_skill_path",
+    "manifest_path",
+    "docs_language",
+    "official_plugin_schema_claim"
+  ],
+  "properties": {
+    "release_target": {
+      "$ref": "#/$defs/semanticVersion"
+    },
+    "release_tag": {
+      "$ref": "#/$defs/versionTag"
+    },
+    "release_status": {
+      "type": "string",
+      "enum": [
+        "development",
+        "release-candidate",
+        "released"
+      ]
+    },
+    "baseline_tag": {
+      "$ref": "#/$defs/versionTag"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "0.5.0-draft",
+      "default": "0.5.0-draft"
+    },
+    "skill_name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "plugin_name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "plugin_skills_path": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/pathString"
+        }
+      ],
+      "description": "Plugin-manifest skills path, resolved from the plugin root."
+    },
+    "canonical_skill_path": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/pathString"
+        }
+      ],
+      "description": "Canonical skill directory, resolved from the repository root."
+    },
+    "packaged_skill_path": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/pathString"
+        }
+      ],
+      "description": "Packaged skill directory, resolved from the repository root."
+    },
+    "manifest_path": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/pathString"
+        }
+      ],
+      "description": "Plugin manifest file, resolved from the repository root."
+    },
+    "docs_language": {
+      "type": "string",
+      "const": "English-only"
+    },
+    "official_plugin_schema_claim": {
+      "type": "boolean",
+      "const": false
+    }
+  },
+  "$defs": {
+    "semanticVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "versionTag": {
+      "type": "string",
+      "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "pathString": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

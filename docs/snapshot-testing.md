@@ -1,6 +1,6 @@
 # Snapshot Testing
 
-Status: v0.5.0 snapshot protocol.
+Status: `0.5.0-draft` snapshot protocol retained by v0.5.1.
 
 Snapshot testing in this repository validates stable expected output structure, not exact natural-language prose.
 
@@ -9,6 +9,7 @@ The goal is to make release review easier by recording which sections, fields, c
 ## Snapshot Scope
 
 Snapshots may capture:
+
 - expected base mode;
 - expected modifiers;
 - required sections;
@@ -19,6 +20,9 @@ Snapshots may capture:
 - reviewer notes.
 
 Snapshots should not overfit exact wording unless a phrase is itself part of the behavior contract.
+
+`fixture-manifest.json` owns each fixture's ordered `required_sections` list.
+The expected-output and snapshot declarations must match that list exactly.
 
 ## Directory
 
@@ -43,6 +47,7 @@ loop-debug-task.snapshot.md
 ## Review Rules
 
 Snapshot changes require reviewer attention when they:
+
 1. add or remove required sections;
 2. change expected base mode or modifiers;
 3. weaken approval gate requirements;
@@ -56,11 +61,18 @@ Snapshot changes require reviewer attention when they:
 Run:
 
 ```bash
-python3 scripts/run-snapshots.py
+python3 scripts/validate-snapshot-metadata.py
 ```
 
-The v0.5.0 runner validates that the snapshot directory policy file exists, a snapshot file exists for every fixture, and each snapshot file contains expected sections without placeholder content. A full automated model-output runtime execution harness remains deferred.
+The validator checks that the snapshot policy exists, every manifest fixture
+has a corresponding snapshot, required sections are present, and placeholder
+content is absent. It validates metadata, not assistant output.
 
 ## Boundary
 
-Snapshot protocol in v0.5.0 is a release-readiness aid. It is not a full automated model-output harness.
+Snapshot metadata in v0.5.1 is a release-integrity aid. It is not a model
+runner, live activation test, or manual host-installation result.
+
+A reviewer-attested offline captured-output harness is planned for v0.6.0.
+Live online execution and repeated statistical evaluation remain P2
+future-only.

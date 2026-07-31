@@ -1,0 +1,28 @@
+{
+  "schema_version": "0.5.0-draft",
+  "base_mode": "Compact Contract",
+  "modifiers": [],
+  "auto_skeleton": {
+    "role": "Technical writer",
+    "raw_task": "Rewrite the README introduction.",
+    "optimized_task": "Rewrite the README introduction for clarity.",
+    "object": "README introduction",
+    "context": "Existing repository documentation",
+    "constraints": "Writing-only change",
+    "output": "Rewritten Markdown introduction",
+    "acceptance": "Meaning is preserved and prose is clearer"
+  },
+  "optimized_task": "Rewrite the README introduction for clarity.",
+  "output_contract": [
+    {
+      "deliverable": "README introduction",
+      "format": "Markdown",
+      "depth_or_length": "One concise paragraph",
+      "acceptance_criteria": "Preserves meaning and improves clarity"
+    }
+  ],
+  "acceptance_criteria": [
+    "The result is concise and preserves the original meaning."
+  ],
+  "next_step": "Review the rewritten introduction."
+}

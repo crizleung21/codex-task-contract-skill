@@ -1,0 +1,16 @@
+{
+  "name": "codex-task-contract-skill-validation",
+  "version": "0.5.1",
+  "private": true,
+  "description": "Locked repository validation dependencies for codex-task-contract-skill.",
+  "engines": {
+    "node": "22.17.1",
+    "npm": "10.9.2"
+  },
+  "scripts": {
+    "lint:markdown": "markdownlint-cli2"
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "0.18.1"
+  }
+}

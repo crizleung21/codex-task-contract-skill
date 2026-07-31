@@ -48,6 +48,7 @@ Choose exactly one base mode and any applicable modifiers based on complexity:
   - `subagent_delegation`: Applied when tasks are delegated to subagents.
 
 Required outputs:
+
 - **Compact Contract**: Auto-Skeleton, Optimized Task, Output Contract, Next Step.
 - **Full Contract**: Auto-Skeleton, BLUF, Optimized Task, Assumptions, Constraints, Decision Points, Output Contract, Execution Plan, Acceptance Criteria, Approval Gate (if `approval_gate` modifier is present), Next Step.
 - **Loop Contract Mode**: Full Contract requirements plus Loop Objective, Loop Type, Iteration Unit, Observation Method, Adjustment Strategy, Validation Method, Stop Conditions, Max Iterations, Escalation Triggers, Approval Gate, Loop Log, Next Step.
@@ -210,15 +211,19 @@ When a loop stops, include:
 Delegate tasks to specialized subagents to divide complexity and isolate context.
 
 ### 1. When Delegation is Allowed
+
 - The task involves independent sub-components (such as isolated research, targeted debugging, or documentation audits) that can be worked on without shared state or sequential dependencies.
 - Delegating the task avoids context pollution in the parent conversation.
 
 ### 2. When Delegation is Not Allowed
+
 - The task is tightly coupled to the main execution flow or requires global codebase updates.
 - The parent agent has not yet established a task contract or secured necessary user approvals.
 
 ### 3. Required Subagent Contract Fields
+
 Every subagent contract must define:
+
 - `parent_conversation_id`: The identifier of the spawning conversation.
 - `subagent_role`: The specialized function of the subagent.
 - `scope_boundary`: General isolation boundary of the subagent.
@@ -238,19 +243,25 @@ Every subagent contract must define:
 - `failure_policy`: Handling of subagent errors (`escalate_to_parent`, `stop_without_retry`, or `retry_with_parent_approval`).
 
 ### 4. Scope Boundary
+
 Subagents must be bounded to a narrow subset of files or directories (e.g., `docs/` or `scratch/`). They must not run commands or access paths outside their defined boundary.
 
 ### 5. Recursion Lock
+
 To prevent unbounded nested agent loops, set the recursion lock to `true`. Subagents are forbidden from spawning subagents recursively unless explicitly approved by the user.
 
 ### 6. Approval Gate Behavior
+
 If the subagent task involves high-risk actions (e.g., editing critical files or running untrusted commands), the subagent must trigger an Approval Gate and pause for user input before executing the actions.
 
 ### 7. Return Format and Evidence Requirements
+
 Subagents must return a structured report matching the requested return format. The report must contain concrete, visible evidence verifying that every acceptance criterion has been fully satisfied.
 
 ### 8. Parent Loop Log Syncing
+
 When using Loop Contract Mode, log the delegation as a single iteration:
+
 - **Action**: `Spawn subagent [role] for [task]`
 - **Observation**: `Subagent completed with status [status] and evidence [evidence summary]`
 Do not nest full subagent execution logs inside the parent Loop Log. Save them in independent files or nested sub-sections.

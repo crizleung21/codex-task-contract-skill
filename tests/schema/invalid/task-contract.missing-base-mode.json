@@ -1,0 +1,26 @@
+{
+  "schema_version": "0.5.0-draft",
+  "modifiers": [],
+  "auto_skeleton": {
+    "role": "Technical writer",
+    "raw_task": "Rewrite the README introduction.",
+    "optimized_task": "Rewrite the README introduction for clarity.",
+    "object": "README introduction",
+    "context": "Existing documentation",
+    "constraints": "Writing only",
+    "output": "Markdown",
+    "acceptance": "Clearer prose"
+  },
+  "optimized_task": "Rewrite the README introduction for clarity.",
+  "output_contract": [
+    {
+      "deliverable": "README introduction",
+      "format": "Markdown",
+      "acceptance_criteria": "Clearer prose"
+    }
+  ],
+  "acceptance_criteria": [
+    "The result is clearer."
+  ],
+  "next_step": "Review the result."
+}

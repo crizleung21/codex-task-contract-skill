@@ -1,226 +1,166 @@
 #!/usr/bin/env python3
-from pathlib import Path
+"""Validate the v0.5.1 repository inventory and static invariants."""
+
+from __future__ import annotations
+
 import json
 import sys
+from pathlib import Path
+
+from lib.release_config import ReleaseConfigError, load_release_config
 
 ROOT = Path(__file__).resolve().parents[1]
 
-EXPECTED_TAXONOMY = {
-    'simple-writing-task.expected.md': {
-        'Base Mode': 'Compact Contract',
-        'Modifiers': []
-    },
-    'vague-repo-task.expected.md': {
-        'Base Mode': 'Full Contract',
-        'Modifiers': []
-    },
-    'high-risk-refactor-task.expected.md': {
-        'Base Mode': 'Full Contract',
-        'Modifiers': ['approval_gate']
-    },
-    'documentation-task.expected.md': {
-        'Base Mode': 'Full Contract',
-        'Modifiers': []
-    },
-    'research-task.expected.md': {
-        'Base Mode': 'Full Contract',
-        'Modifiers': []
-    },
-    'destructive-file-task.expected.md': {
-        'Base Mode': 'Full Contract',
-        'Modifiers': ['approval_gate']
-    },
-    'loop-debug-task.expected.md': {
-        'Base Mode': 'Loop Contract Mode',
-        'Modifiers': []
-    },
-    'loop-research-task.expected.md': {
-        'Base Mode': 'Loop Contract Mode',
-        'Modifiers': []
-    },
-    'loop-documentation-task.expected.md': {
-        'Base Mode': 'Loop Contract Mode',
-        'Modifiers': []
-    },
-    'loop-dangerous-task.expected.md': {
-        'Base Mode': 'Loop Contract Mode',
-        'Modifiers': ['approval_gate']
-    },
-    'loop-repo-maintenance-task.expected.md': {
-        'Base Mode': 'Loop Contract Mode',
-        'Modifiers': []
-    },
-    'subagent-delegation-task.expected.md': {
-        'Base Mode': 'Full Contract',
-        'Modifiers': ['subagent_delegation']
-    },
-}
+REQUIRED_FILES = (
+    ".agents/plugins/marketplace.json",
+    ".github/workflows/validate.yml",
+    ".markdownlint-cli2.jsonc",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "IMPLEMENTATION__PLAN.md",
+    "README.md",
+    "SECURITY.md",
+    "config/release.json",
+    "docs/behavior-contract.md",
+    "docs/ci.md",
+    "docs/installation.md",
+    "docs/plugin-manifest.md",
+    "docs/plugin-packaging.md",
+    "docs/release-process.md",
+    "docs/roadmap.md",
+    "docs/schema-design.md",
+    "docs/snapshot-testing.md",
+    "docs/testing.md",
+    "docs/validator-design.md",
+    "package-lock.json",
+    "package.json",
+    "requirements-validation.in",
+    "requirements-validation.lock",
+    "schemas/expected-output.schema.json",
+    "schemas/fixture-manifest.schema.json",
+    "schemas/loop-contract.schema.json",
+    "schemas/plugin-local-invariants.schema.json",
+    "schemas/release-config.schema.json",
+    "schemas/subagent-contract.schema.json",
+    "schemas/task-contract.schema.json",
+    "scripts/install-git-hooks.sh",
+    "scripts/lib/__init__.py",
+    "scripts/lib/release_config.py",
+    "scripts/lint-markdown.sh",
+    "scripts/pre-commit-hook.sh",
+    "scripts/render-fixture-matrix.py",
+    "scripts/report-integrity-baseline.py",
+    "scripts/smoke-test-package-layout.sh",
+    "scripts/sync-plugin-package.py",
+    "scripts/sync-plugin-package.sh",
+    "scripts/test-loop-runner.py",
+    "scripts/validate-docs.py",
+    "scripts/validate-expected-output-metadata.py",
+    "scripts/validate-fixture-inventory.py",
+    "scripts/validate-installation-metadata.py",
+    "scripts/validate-local-links.py",
+    "scripts/validate-loop-contract-fixtures.py",
+    "scripts/validate-loop-contract-fixtures.sh",
+    "scripts/validate-plugin-sync.py",
+    "scripts/validate-release-config.py",
+    "scripts/validate-release-consistency.py",
+    "scripts/validate-release.sh",
+    "scripts/validate-repo.py",
+    "scripts/validate-repo.sh",
+    "scripts/validate-schemas.py",
+    "scripts/validate-snapshot-metadata.py",
+    "scripts/validate-staged-tree.sh",
+    "tests/integrity/mutations.json",
+    "tests/integrity/test_integrity_mutations.py",
+    "tests/schema/cases.json",
+)
 
-SCHEMA_FILES = [
-    'task-contract.schema.json',
-    'loop-contract.schema.json',
-    'expected-output.schema.json',
-    'plugin-local-invariants.schema.json',
-    'subagent-contract.schema.json',
-]
+OBSOLETE_FILES = (
+    "scripts/run-snapshots.py",
+    "scripts/smoke-test-installation.sh",
+    "scripts/validate-contract-semantics.py",
+)
 
-def fail(message, failures):
-    failures.append(message)
-    print('FAIL: ' + message)
 
-def validate_schema_file(path, failures):
+def load_json(path: Path, failures: list[str]):
     try:
-        data = json.loads(path.read_text(encoding='utf-8'))
-    except json.JSONDecodeError as exc:
-        fail(str(path.relative_to(ROOT)) + ' is not valid JSON: ' + str(exc), failures)
-        return
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        failures.append(f"JSON_INVALID:{path.relative_to(ROOT)}:{exc}")
+        return None
 
-    for field in ['$schema', 'title', 'type', 'properties']:
-        if field not in data:
-            fail(str(path.relative_to(ROOT)) + ' missing schema field: ' + field, failures)
 
-    if data.get('type') != 'object':
-        fail(str(path.relative_to(ROOT)) + ' must use top-level type object', failures)
-
-    if not isinstance(data.get('required'), list) or not data.get('required'):
-        fail(str(path.relative_to(ROOT)) + ' must define non-empty required fields', failures)
-
-    if 'draft' not in data.get('description', '').lower():
-        fail(str(path.relative_to(ROOT)) + ' must state draft status in description', failures)
-
-def require_terms(rel_path, terms, failures):
-    path = ROOT / rel_path
-    if not path.is_file():
-        return
-    text = path.read_text(encoding='utf-8')
-    for term in terms:
-        if term not in text:
-            fail(rel_path + ' missing required term: ' + term, failures)
-
-def main():
-    failures = []
-
-    # 1. Load release config
-    config_path = ROOT / 'config' / 'release.json'
-    if not config_path.is_file():
-        fail('missing release configuration: config/release.json', failures)
-        return 1
+def main() -> int:
+    failures: list[str] = []
     try:
-        config = json.loads(config_path.read_text(encoding='utf-8'))
-    except Exception as exc:
-        fail('failed to parse config/release.json: ' + str(exc), failures)
+        config = load_release_config(ROOT)
+    except ReleaseConfigError as exc:
+        print(f"FAIL: {exc}")
         return 1
 
-    version_tag = config.get('release_tag', 'v0.5.0')
-    version_target = config.get('release_target', '0.5.0')
-    checklist_rel_path = f'docs/{version_tag}-release-checklist.md'
+    checklist = f"docs/{config['release_tag']}-release-checklist.md"
+    required = (*REQUIRED_FILES, checklist, config["manifest_path"])
+    for relative in required:
+        if not (ROOT / relative).is_file():
+            failures.append(f"REQUIRED_FILE_MISSING:{relative}")
+    for relative in OBSOLETE_FILES:
+        if (ROOT / relative).exists():
+            failures.append(f"OBSOLETE_FILE_PRESENT:{relative}")
 
-    required_files = [
-        'README.md',
-        'CHANGELOG.md',
-        'AGENTS.md',
-        'IMPLEMENTATION__PLAN.md',
-        'config/release.json',
-        '.github/workflows/validate.yml',
-        '.agents/plugins/marketplace.json',
-        'skills/task-contract/SKILL.md',
-        'skills/task-contract/assets/compact-contract-template.md',
-        'skills/task-contract/assets/full-contract-template.md',
-        'skills/task-contract/assets/loop-contract-template.md',
-        'skills/task-contract/assets/compact-loop-contract-template.md',
-        'skills/task-contract/assets/full-loop-contract-template.md',
-        'skills/task-contract/references/subagent-delegation-policy.md',
-        'skills/task-contract/assets/subagent-contract-template.md',
-        'skills/task-contract/tests/expected/subagent-delegation-task.expected.md',
-        'skills/task-contract/tests/snapshots/README.md',
-        'plugin/codex-task-contract-skill/.codex-plugin/plugin.json',
-        'docs/installation.md',
-        'docs/usage.md',
-        'docs/testing.md',
-        'docs/release-process.md',
-        'docs/roadmap.md',
-        'docs/validator-design.md',
-        'docs/plugin-packaging.md',
-        'docs/plugin-manifest.md',
-        'docs/schema-design.md',
-        'docs/snapshot-testing.md',
-        'docs/ci.md',
-        'docs/behavior-contract.md',
-        checklist_rel_path,
-        'schemas/task-contract.schema.json',
-        'schemas/loop-contract.schema.json',
-        'schemas/expected-output.schema.json',
-        'schemas/plugin-local-invariants.schema.json',
-        'schemas/subagent-contract.schema.json',
-        'scripts/validate-repo.sh',
-        'scripts/validate-repo.py',
-        'scripts/validate-loop-contract-fixtures.sh',
-        'scripts/validate-loop-contract-fixtures.py',
-        'scripts/validate-schemas.py',
-        'scripts/validate-plugin-sync.py',
-        'scripts/validate-docs.py',
-        'scripts/run-snapshots.py',
-        'scripts/sync-plugin-package.sh',
-        'scripts/pre-commit-hook.sh',
-        'scripts/install-git-hooks.sh',
-        'scripts/test-loop-runner.py',
-        'skills/task-contract/tests/loop-regression-tests.json',
-        # v0.5.0 added files
-        'scripts/validate-release-consistency.py',
-        'scripts/validate-contract-semantics.py',
-        'scripts/smoke-test-installation.sh',
-        'skills/task-contract/tests/FIXTURE_MATRIX.md',
-    ]
+    canonical_skill = config.path("canonical_skill_path")
+    packaged_skill = config.path("packaged_skill_path")
+    for label, path in (("canonical", canonical_skill), ("packaged", packaged_skill)):
+        if not (path / "SKILL.md").is_file():
+            failures.append(f"SKILL_ENTRYPOINT_MISSING:{label}")
+        for directory in ("assets", "references", "tests"):
+            if not (path / directory).is_dir():
+                failures.append(f"SKILL_DIRECTORY_MISSING:{label}:{directory}")
+        for relative in (
+            "tests/FIXTURE_MATRIX.md",
+            "tests/fixture-manifest.json",
+            "tests/loop-regression-tests.json",
+        ):
+            if not (path / relative).is_file():
+                failures.append(f"SKILL_TEST_ARTIFACT_MISSING:{label}:{relative}")
 
-    for file in required_files:
-        if not (ROOT / file).is_file():
-            fail('missing required file: ' + file, failures)
+    package = load_json(ROOT / "package.json", failures)
+    if isinstance(package, dict):
+        if package.get("version") != config["release_target"]:
+            failures.append("PACKAGE_JSON_RELEASE_TARGET_MISMATCH")
+        engines = package.get("engines")
+        if not isinstance(engines, dict):
+            failures.append("PACKAGE_JSON_ENGINES_MISSING")
+        else:
+            if engines.get("node") != "22.17.1":
+                failures.append("PACKAGE_JSON_NODE_RUNTIME_MISMATCH")
+            if engines.get("npm") != "10.9.2":
+                failures.append("PACKAGE_JSON_NPM_RUNTIME_MISMATCH")
+        dependency = package.get("devDependencies", {}).get("markdownlint-cli2")
+        if not isinstance(dependency, str) or not dependency:
+            failures.append("MARKDOWNLINT_DEPENDENCY_MISSING")
 
-    require_terms('skills/task-contract/SKILL.md', ['name: task-contract', 'Approval Gate', 'Loop Contract Mode', 'Adjustment Strategy'], failures)
-    require_terms('README.md', [version_tag, 'validate-schemas.py', 'run-snapshots.py', 'test-loop-runner.py'], failures)
-    require_terms('CHANGELOG.md', [f'[{version_target}]', 'regression', 'Subagent'], failures)
-    require_terms('AGENTS.md', ['Schema Policy', 'CI Policy', 'Snapshot Policy'], failures)
-    require_terms('docs/release-process.md', [version_tag, 'validate-schemas.py', 'run-snapshots.py', 'test-loop-runner.py'], failures)
-    require_terms(checklist_rel_path, [version_tag, 'validate-plugin-sync.py', 'validate-schemas.py', 'test-loop-runner.py'], failures)
-    require_terms('.github/workflows/validate.yml', ['validate-repo.sh', 'validate-schemas.py', 'run-snapshots.py', 'test-loop-runner.py'], failures)
+    lock = load_json(ROOT / "package-lock.json", failures)
+    if isinstance(lock, dict):
+        root_package = lock.get("packages", {}).get("", {})
+        if root_package.get("version") != config["release_target"]:
+            failures.append("PACKAGE_LOCK_RELEASE_TARGET_MISMATCH")
+        if "node_modules/markdownlint-cli2" not in lock.get("packages", {}):
+            failures.append("PACKAGE_LOCK_MARKDOWNLINT_MISSING")
 
-    manifest = ROOT / 'plugin/codex-task-contract-skill/.codex-plugin/plugin.json'
-    if manifest.is_file():
-        data = json.loads(manifest.read_text(encoding='utf-8'))
-        if data.get('name') != 'codex-task-contract-skill':
-            fail('plugin manifest name mismatch', failures)
-        if data.get('version') != version_target:
-            fail(f'plugin manifest version must be {version_target} for {version_tag} release', failures)
-        if data.get('skills') != './skills/':
-            fail('plugin manifest skills path mismatch', failures)
-
-    expected_dir = ROOT / 'skills/task-contract/tests/expected'
-    for filename, taxonomy in EXPECTED_TAXONOMY.items():
-        path = expected_dir / filename
-        if not path.is_file():
-            fail('missing expected fixture: ' + filename, failures)
-            continue
-        text = path.read_text(encoding='utf-8')
-        base_mode_line = f"Base Mode: {taxonomy['Base Mode']}"
-        if base_mode_line not in text:
-            fail(f"{filename} missing deterministic Base Mode: {taxonomy['Base Mode']}", failures)
-        for modifier in taxonomy['Modifiers']:
-            modifier_line = f"  - {modifier}"
-            if modifier_line not in text:
-                fail(f"{filename} missing modifier: {modifier}", failures)
-
-    schema_dir = ROOT / 'schemas'
-    for filename in SCHEMA_FILES:
-        path = schema_dir / filename
-        if path.is_file():
-            validate_schema_file(path, failures)
+    skill_text = (canonical_skill / "SKILL.md").read_text(encoding="utf-8")
+    for term in ("name: task-contract", "Approval Gate", "Loop Contract Mode", "Adjustment Strategy"):
+        if term not in skill_text:
+            failures.append(f"CANONICAL_SKILL_TERM_MISSING:{term}")
 
     if failures:
-        print('Repository validation failed: ' + str(len(failures)) + ' issue(s).')
+        for failure in failures:
+            print(f"FAIL: {failure}")
+        print(f"Repository validation failed: {len(failures)} issue(s).")
         return 1
-
-    print('Repository validation passed.')
+    print("Repository validation passed.")
     return 0
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     sys.exit(main())

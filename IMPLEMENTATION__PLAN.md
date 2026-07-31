@@ -1,1626 +1,1735 @@
-# IMPLEMENTATION__PLAN.md
+# Implementation Plan — v0.5.1 Integrity Patch and v0.6.0 Behavior Hardening
+
+## Auto-Skeleton
+
+| Field | Value |
+|---|---|
+| Role | Release planner and behavior-contract maintainer |
+| Raw Task | Convert the audit P0 and P1 findings into an executable two-stage implementation plan. |
+| Optimized Task | Implement every audited P0 and P1 item in two sequential releases: v0.5.1 for repository and release integrity, then v0.6.0 for observable behavior hardening. Keep P2 in the roadmap and exclude P3. |
+| Object | `codex-task-contract-skill` repository at the v0.5.0 baseline |
+| Context | v0.5.0 is tagged, but committed sources, validators, release documents, templates, and schemas do not yet provide trustworthy end-to-end evidence. |
+| Constraints | Preserve the v0.5.0 tag; edit canonical Skill files first; keep docs English-only; keep validation deterministic; do not claim host enforcement or live-model validation that does not exist. |
+| Output | Ordered work packages with dependencies, exact files, implementation actions, mutation tests, acceptance criteria, release gates, and Definitions of Done. |
+| Acceptance | A maintainer can implement the plan in order without deciding scope, priority, phase boundaries, or release evidence requirements. |
 
 ## 1. BLUF
 
-This implementation plan upgrades `codex-task-contract-skill` from the v0.4.0 core-function release candidate into a coherent **v0.5.0 behavior-strengthening release**.
+Deliver two sequential releases:
 
-v0.4.0 established the core task-contract Skill surface: Auto-Skeleton, Task Optimizer, Compact Contract, Full Contract, Loop Contract Mode, Approval Gate, Loop Log, draft schemas, repository validators, CI checks, plugin package synchronization, snapshot coverage, loop regression tests, and preliminary multi-agent sub-contracting.
+1. **v0.5.1 Integrity Patch** makes repository validation, package parity, installation evidence, portability, and release status trustworthy. It does not change the public task-contract behavior or schema shape.
+2. **v0.6.0 Behavior Hardening** resolves behavior contradictions and makes mode selection, blocking, approval, execution, results, loops, schemas, templates, subagent policy, and captured-output regression evidence agree.
 
-v0.5.0 focuses on strengthening execution reliability and maintainability by improving:
+Complete every P0 and P1 work package assigned to a release before tagging it. P2 remains roadmap-only. P3 is excluded.
 
-1. mode taxonomy consistency;
-2. semantic contract validation;
-3. fixture coverage visibility;
-4. release consistency validation;
-5. subagent contract safety boundaries;
-6. installation smoke testing;
-7. local/CI validation parity;
-8. user-facing examples for delegation workflows;
-9. roadmap preparation for golden output tests, contract linting, presets, and v1.0.0 behavior freeze.
+The existing `v0.5.0` tag at baseline commit `1f47e8bd676c56f7aeb07a8038a484e71587c71c` is immutable historical evidence. Do not delete, move, recreate, or force-update it.
 
-The goal of v0.5.0 is **not** to claim official marketplace publishing readiness, official plugin schema compliance, or v1.0.0 schema stability. The goal is to make the Skill more reliable, testable, bounded, and safer for Codex repository-level workflows.
+## 2. Release Train
 
-Recommended implementation scope: **complete all P0 and P1 items for v0.5.0; keep P2 items in the roadmap unless separately approved.**
+| Release | Baseline | Purpose | Public behavior change | Schema version |
+|---|---|---|---|---|
+| `v0.5.1` | `v0.5.0` | Integrity, portability, package/install truth, and release-evidence repair | No | Keep `0.5.0-draft` |
+| `v0.6.0` | Released `v0.5.1` | Behavior contract and enforcement hardening | Yes | Move to `0.6.0-draft` |
 
----
+Rules:
 
-## 2. Release Target
+- Design work may occur in parallel, but no v0.6.0 behavior change may merge into the v0.5.1 release branch.
+- Start v0.6.0 from the released v0.5.1 commit, not from the current v0.5.0 baseline.
+- A release is not complete merely because positive-path validators pass. Its required mutation tests, checklist evidence, exact-commit CI, clean-tree check, and human review must also pass.
+- Commit, push, tag, release, and pull-request creation remain explicit maintainer approval actions.
 
-| Field | Value |
+## 3. Authority and Invariants
+
+### 3.1 Source Authority
+
+| Concern | Authority |
 |---|---|
-| Active release target | `v0.5.0` |
-| Previous release target | `v0.4.0` |
-| Core Skill | `task-contract` |
-| Plugin package | `codex-task-contract-skill` |
-| Canonical Skill source | `skills/task-contract/` |
-| Packaged Skill copy | `plugin/codex-task-contract-skill/skills/task-contract/` |
-| Plugin manifest | `plugin/codex-task-contract-skill/.codex-plugin/plugin.json` |
-| Release configuration | `config/release.json` |
-| Schemas directory | `schemas/` |
-| Test fixtures | `skills/task-contract/tests/fixtures/` |
-| Expected outputs | `skills/task-contract/tests/expected/` |
-| Snapshots | `skills/task-contract/tests/snapshots/` |
-| Docs language | English-only |
-| Validation style | Local, deterministic, zero-network unless explicitly approved |
-| Public compliance boundary | Do not claim official Codex/plugin marketplace schema compliance until authoritative schema validation exists |
-| v1.0.0 boundary | Do not freeze public behavior contract in v0.5.0 |
+| Canonical Skill | `skills/task-contract/` |
+| Generated plugin copy | `plugin/codex-task-contract-skill/skills/task-contract/` |
+| Active release metadata | `config/release.json` |
+| Shipped commit | Immutable Git tag |
+| Shipped history and date | `CHANGELOG.md` |
+| Active release evidence | `docs/<tag>-release-checklist.md` |
+| Future scope | `docs/roadmap.md` |
+| v0.6 behavior requirements | `config/behavior-matrix.json` after BH-P0-01 |
 
----
+The packaged Skill is generated output. Never edit it directly. Update the canonical Skill, run the explicit sync command, stage both trees, and validate the staged tree.
 
-## 3. Why v0.5.0 Exists
-
-### 3.1 v0.4.0 Strengths
-
-The repository already contains the major conceptual building blocks needed for a useful task-contract Skill:
-
-1. **Auto-Skeleton** for visible task framing.
-2. **Task Optimizer** for precise, bounded, outcome-first task rewriting.
-3. **Compact Contract** for simple, low-impact tasks.
-4. **Full Contract** for complex, ambiguous, repo-level, public-facing, or high-impact tasks.
-5. **Loop Contract Mode** for bounded iterative work with observation, adjustment, validation, stop conditions, escalation triggers, and iteration caps.
-6. **Approval Gate** for high-impact or destructive execution.
-7. **Loop Log** for visible iteration evidence.
-8. **Multi-Agent Sub-contracting** for bounded delegation.
-9. **Draft schemas** for contract structures.
-10. **Validation scripts** for repository structure, schemas, documentation, loop fixtures, snapshots, and plugin sync.
-11. **CI workflow** for automated validation.
-12. **Plugin package layout** for Codex/plugin installation.
-
-These are strong foundations. The remaining work is not primarily about inventing new conceptual behavior. The remaining work is about making the behavior more internally consistent, more enforceable, and easier to verify.
-
-### 3.2 v0.5.0 Gaps to Close
-
-The v0.5.0 release should close the following gaps:
-
-1. **Mode taxonomy drift**  
-   Extended modes such as Approval Gate and Subagent Delegation exist in fixtures and validators, but the main task contract schema still treats mode mostly as a small base enum.
-
-2. **Semantic validation gap**  
-   Current validators mostly check files, terms, sections, schema structure, and snapshot presence. They do not deeply validate task-contract behavior semantics such as “Auto-Skeleton first,” “one clear next step,” “Decision Points include trade-offs,” or “high-impact loops stop before approval.”
-
-3. **Fixture coverage visibility gap**  
-   Fixtures exist, expected outputs exist, and snapshots exist, but there is no explicit fixture matrix showing coverage across base modes, modifiers, risk levels, Approval Gate requirements, Loop Contract use, and Subagent Delegation.
-
-4. **Release consistency gap**  
-   `config/release.json` centralizes release metadata, but release drift detection should become stricter and more reusable across future versions.
-
-5. **Subagent safety gap**  
-   Current Subagent Contract fields define basic delegation metadata, but they should be strengthened with explicit path, tool, evidence, merge, and failure boundaries.
-
-6. **Installation verification gap**  
-   Installation docs currently describe expected manual behavior, but a deterministic local smoke test should verify packaged Skill availability, manifest version, sync state, and marketplace metadata.
-
-7. **Usage discoverability gap**  
-   User-facing usage docs describe Compact, Full, and Loop Contract modes, but Subagent Delegation should be documented as a first-class usage pattern.
-
-8. **Future harness gap**  
-   Golden output testing, contract linting, and contract presets are valuable but should remain roadmap-level unless separately approved.
-
----
-
-## 4. Current State Audit
-
-### 4.1 Existing Implementation Plan Is v0.4.0-Oriented
-
-The current implementation plan frames the repository as a v0.4.0 core-function release state. It identifies release alignment, validation, schemas, CI, plugin sync, and preliminary subagent delegation as the major focus.
-
-However, the plan is no longer the right active execution blueprint after the v0.5.0 enhancement route has been selected. It should be rewritten to target v0.5.0, while keeping v0.4.0 as the previous baseline.
-
-### 4.2 Mode Taxonomy Is Not Yet Fully Normalized
-
-Current expected outputs and validators use extended mode labels such as:
-
-- `Full Contract with Approval Gate`
-- `Full Contract with Subagent Delegation`
-- `Loop Contract Mode with Approval Gate`
-- `Loop Contract Mode with Subagent Delegation`
-- `Loop Contract Mode with Approval Gate and Subagent Delegation`
-
-The main task contract schema should not rely on long string labels as the primary representation. The recommended v0.5.0 model is:
-
-```json
-{
-  "base_mode": "Full Contract",
-  "modifiers": ["approval_gate", "subagent_delegation"]
-}
-```
-
-This separates the contract family from optional behavior modifiers and supports future expansion without multiplying mode strings.
-
-### 4.3 Validation Is Present but Too Structural
-
-Current validators are useful and should be preserved. However, v0.5.0 should add behavior-level validation to catch failures such as:
-
-1. missing Auto-Skeleton;
-2. Auto-Skeleton not appearing first;
-3. vague Optimized Task;
-4. Decision Points without trade-offs;
-5. Approval Gate present but not blocking execution;
-6. Loop Contract without clear stop conditions;
-7. high-impact loop allowing too many iterations before approval;
-8. Subagent Contract missing recursion lock;
-9. final response containing multiple next steps;
-10. hidden or background execution claims.
-
-### 4.4 Subagent Delegation Exists but Needs Stronger Boundaries
-
-The repository already defines Subagent Delegation behavior and a draft schema. v0.5.0 should harden this into a safer and more explicit delegation protocol by adding:
-
-1. allowed paths;
-2. forbidden paths;
-3. allowed tools;
-4. forbidden tools;
-5. handoff input;
-6. evidence requirements;
-7. return schema;
-8. merge policy;
-9. failure policy.
-
-This prevents delegation from becoming an unbounded execution path.
-
-### 4.5 Installation Verification Should Become Testable
-
-The installation documentation should remain human-readable, but v0.5.0 should add a smoke test that verifies the package can be installed and recognized at a file-layout level before any user relies on manual invocation.
-
----
-
-## 5. Scope
-
-### 5.1 In Scope for v0.5.0
-
-This plan covers:
-
-1. upgrading `IMPLEMENTATION__PLAN.md` to target v0.5.0;
-2. updating release metadata to v0.5.0;
-3. normalizing mode taxonomy across schemas, fixtures, validators, docs, and snapshots;
-4. adding a release consistency validator;
-5. adding a semantic contract validator;
-6. adding a fixture matrix;
-7. strengthening Subagent Contract schema and template fields;
-8. updating Subagent Delegation policy and usage documentation;
-9. adding installation smoke testing;
-10. improving local/CI validation parity;
-11. creating a v0.5.0 release checklist;
-12. updating README, AGENTS, docs, changelog, and roadmap;
-13. keeping P2 expansion work clearly separated from release blockers.
-
-### 5.2 Out of Scope for v0.5.0
-
-The following items are explicitly out of scope unless separately approved:
-
-1. official marketplace publishing;
-2. official plugin schema compliance claims;
-3. network-dependent validation;
-4. live model-output execution harness as a release blocker;
-5. autonomous background work;
-6. general multi-skill orchestration;
-7. v1.0.0 behavior/schema freeze;
-8. dependency-heavy validation tooling;
-9. broad repository refactors unrelated to task-contract behavior;
-10. destructive cleanup.
-
----
-
-## 6. P0 Required Fixes
-
-P0 items are release blockers. Complete these before treating v0.5.0 as execution-ready.
-
----
-
-### P0-01 — Upgrade the Implementation Plan Target to v0.5.0
-
-#### Problem
-
-`IMPLEMENTATION__PLAN.md` currently describes a v0.4.0 core-function release state. The selected direction is now v0.5.0 behavior strengthening.
-
-#### Required Changes
-
-Update `IMPLEMENTATION__PLAN.md` so that it:
-
-1. identifies `v0.5.0` as the active release target;
-2. identifies `v0.4.0` as the previous baseline;
-3. describes v0.5.0 as a behavior-strengthening release;
-4. separates P0, P1, and P2 work;
-5. includes validation strategy and implementation order;
-6. makes P2 items roadmap-only unless separately approved.
-
-#### Files to Update
+Release status lifecycle:
 
 ```text
-IMPLEMENTATION__PLAN.md
+development -> release-candidate -> released
 ```
 
-#### Acceptance Criteria
+- `development` permits incomplete checklist gates while implementation is active.
+- `release-candidate` requires all implementation tasks complete and identifies the exact commit used for CI and manual host acceptance.
+- `released` requires a complete evidence checklist, final changelog entry, exact-commit green CI, and human approval. Set it in the final pre-tag commit, re-run release validation, and tag that exact commit.
+- A validator must reject skipped or reversed transitions and contradictions among config, manifest, active checklist, README, changelog, and roadmap.
+- Starting a later release creates a new `development` target with the prior immutable tag as its baseline; it does not change the historical tag.
 
-- `IMPLEMENTATION__PLAN.md` clearly targets v0.5.0.
-- v0.4.0 appears only as historical or previous baseline context.
-- P0/P1/P2 are all present and clearly separated.
-- The plan can be executed without relying on conversation history.
+### 3.2 Retained Product Decisions
 
----
+Retain these decisions unless a v0.6.0 work package explicitly changes them:
 
-### P0-02 — Update Central Release Configuration to v0.5.0
+1. The Skill name remains `task-contract`.
+2. Base modes remain `Compact Contract`, `Full Contract`, and `Loop Contract Mode`.
+3. Modifiers remain `approval_gate` and `subagent_delegation`.
+4. Loops are finite, observable, validated, and visibly logged.
+5. High-impact execution is blocked by an Approval Gate.
+6. Schemas remain draft repository contracts, not official OpenAI or marketplace schemas.
+7. Repository docs, Skill instructions, examples, and metadata remain English-only.
+8. Validation runs on committed artifacts and remains zero-network after locked dependencies are installed.
+9. The Skill is not a background worker, scheduler, autonomous runtime, or platform permission system.
 
-#### Problem
+### 3.3 Official Skill Design Baseline
 
-Release target, release tag, and schema version should be controlled by `config/release.json`. The active config must be updated before validators can enforce v0.5.0.
+Implementation must continue to follow the official Skill model:
 
-#### Required Changes
+- Put activation scope in the `SKILL.md` description.
+- Keep `SKILL.md` concise and move detail into referenced resources.
+- Test direct activation, incomplete inputs, non-activation, and unsupported-action boundaries.
+- Use `agents/openai.yaml` for supported interface and invocation policy metadata.
+
+References:
+
+- [Build skills](https://developers.openai.com/plugins/build/skills)
+- [Build plugins](https://developers.openai.com/plugins/build/plugins)
+
+## 4. Scope Boundary
+
+### 4.1 Included
+
+This plan includes all audited P0 and P1 work:
+
+- committed and staged canonical/package parity;
+- non-mutating CI and pre-commit behavior;
+- authoritative release configuration;
+- non-vacuous fixtures, snapshots, loop cases, schemas, and metadata validation;
+- portable links, CWD-safe scripts, deterministic lint, and non-destructive hook installation;
+- accurate installation and release claims;
+- release-history reconciliation;
+- one canonical behavior matrix;
+- clarification, blocking, approval, resume, completion, stop, and escalation semantics;
+- Approval Gate evaluation before protected action;
+- an actual Result/Deliverable path;
+- conditional schema composition and instance tests;
+- duplicate-template removal;
+- external-side-effect risk classification;
+- honest subagent policy boundaries;
+- precise activation, explicit-first invocation, and progressive disclosure;
+- positive, negative, adversarial, and mixed-mode coverage;
+- an offline harness over captured real assistant outputs.
+
+### 4.2 Excluded from Both Releases
+
+- rewriting or force-moving existing tags;
+- public marketplace submission;
+- official marketplace compliance claims;
+- background execution or an autonomous runtime;
+- an MCP server, UI, scheduler, or unrelated product surface;
+- broad repository refactors unrelated to audited findings;
+- P3 backlog work.
+
+### 4.3 P2 Roadmap Only
+
+Keep these only in `docs/roadmap.md` unless separately approved:
+
+- live online model execution in CI and repeated statistical activation evaluation;
+- mutating-loop rollback, checkpoints, and idempotency framework;
+- time, token, and tool-call budgets;
+- contract IDs, revisions, and approval-provenance protocol;
+- nondeterministic-validation and flaky-test policy;
+- property-based contract testing;
+- Contract Linter CLI and contract profile presets;
+- public marketplace publishing guide;
+- automated changelog generation;
+- v1.0 behavior/schema freeze;
+- general multi-skill orchestration.
+
+The v0.6.0 captured-output harness is not a live online model runner. CI validates committed outputs captured from real sessions and their provenance.
+
+Audit reclassification: the repository's old v0.5.0 plan placed every Golden Output Harness in P2. The completed audit promoted a reviewer-attested, offline captured-output harness to P1 because current validators never inspect actual assistant responses. This plan adopts that audited P1 classification. Live model calls in CI, repeated statistical evaluation, and unattended capture remain P2.
+
+## 5. Execution Protocol
+
+### 5.1 Branch and PR Slicing
+
+Use one reviewable PR per work package unless two adjacent tasks cannot pass independently. Use these branch prefixes:
+
+```text
+integrity/v051-<task-id>
+behavior/v060-<task-id>
+```
+
+Each PR must include:
+
+1. the owning implementation changes;
+2. positive tests;
+3. at least one mutation or negative test that fails without the fix;
+4. documentation for changed commands or behavior;
+5. canonical Skill changes before generated package changes;
+6. a clean-tree validation result.
+
+Do not mix v0.5.1 integrity changes with v0.6.0 behavior changes.
+
+### 5.2 Evidence Standard
+
+Every release-checklist gate must record:
+
+| Gate | Result | Evidence | Commit | Reviewer | Date |
+|---|---|---|---|---|---|
+| `<gate-id>` | Pass / Fail / Blocked | Command output, CI URL, diff, or manual record | SHA | Name | YYYY-MM-DD |
+
+A checked box without evidence is incomplete. Historical checklists are never retroactively completed.
+
+### 5.3 Mutation-Test Standard
+
+All mutation tests must:
+
+- operate in `tempfile.TemporaryDirectory` or an equivalent disposable Git repository;
+- apply exactly one intentional defect;
+- invoke the production validator;
+- pass only when the validator exits non-zero for the expected diagnostic;
+- leave the source checkout unchanged;
+- use stable diagnostic codes rather than matching incidental prose.
+
+## 6. Phase 1 — v0.5.1 Integrity Patch
+
+### 6.1 Goal
+
+Make a green validation run prove that the committed canonical Skill, packaged Skill, release config, fixture inventory, snapshot metadata, schemas, local marketplace metadata, documentation links, and release evidence are internally consistent.
+
+### 6.2 Non-goals
+
+v0.5.1 must not:
+
+- change mode requirements or task-contract output behavior;
+- add `Result`, new execution states, or new Approval Gate semantics;
+- restructure the task, loop, or subagent schemas;
+- claim live host activation from an automated layout test.
+
+### 6.3 Work Package Summary
+
+| ID | Priority | Work package | Depends on |
+|---|---:|---|---|
+| IP-P0-01 | P0 | Integrity mutation suite | None |
+| IP-P0-02 | P0 | Authoritative release configuration | IP-P0-01 |
+| IP-P0-03 | P0 | Non-mutating worktree, index, and CI parity | IP-P0-01, IP-P0-02 |
+| IP-P0-04 | P0 | Non-vacuous artifact and schema validation | IP-P0-01, IP-P0-02 |
+| IP-P0-05 | P0 | Package/install truth and portable paths | IP-P0-02 through IP-P0-04 |
+| IP-P0-06 | P0 | Release-history and status reconciliation | IP-P0-02 |
+| IP-P1-01 | P1 | Deterministic portable developer tooling | IP-P0-03, IP-P0-04 |
+| IP-P1-02 | P1 | Unified gates, docs, and release evidence | All preceding IP tasks |
+
+## IP-P0-01 — Add the Integrity Mutation Suite
+
+### Files
+
+Add:
+
+```text
+tests/__init__.py
+tests/integrity/__init__.py
+tests/integrity/mutations.json
+tests/integrity/helpers.py
+tests/integrity/test_integrity_mutations.py
+scripts/report-integrity-baseline.py
+```
+
+Update:
+
+```text
+docs/testing.md
+.github/workflows/validate.yml
+```
+
+### Implementation
+
+Create a standard-library `unittest` suite that reproduces every known false-positive:
+
+```text
+PackageParityTests.test_ci_rejects_committed_package_drift
+PackageParityTests.test_precommit_rejects_index_only_canonical_change
+PackageParityTests.test_precommit_rejects_index_only_package_change
+FixtureIntegrityTests.test_rejects_zero_fixtures
+FixtureIntegrityTests.test_rejects_zero_loop_cases
+FixtureIntegrityTests.test_rejects_snapshot_taxonomy_mismatch
+FixtureIntegrityTests.test_rejects_expected_without_required_checks
+SchemaIntegrityTests.test_rejects_invalid_schema_keyword_type
+SchemaIntegrityTests.test_rejects_invalid_instance_in_valid_corpus
+InstallationIntegrityTests.test_rejects_invalid_marketplace_json
+InstallationIntegrityTests.test_rejects_machine_specific_markdown_link
+InstallationIntegrityTests.test_relocated_checkout_passes
+ConfigurationIntegrityTests.test_rejects_nonexistent_config_paths
+MarkdownLintTests.test_missing_linter_fails_closed
+MarkdownLintTests.test_invalid_markdown_fails
+WrapperAndHookTests.test_wrappers_run_outside_repository_root
+WrapperAndHookTests.test_existing_hook_is_not_overwritten
+WrapperAndHookTests.test_force_install_backs_up_existing_hook
+```
+
+`mutations.json` assigns every test to its owning work package and records `baseline_expected: false_negative` until that package lands. Record the current v0.5.0 outcome for each mutation before applying its owning fix. The baseline should demonstrate the defect without changing the baseline branch.
+
+### Acceptance
+
+```bash
+python3 scripts/report-integrity-baseline.py --verify-registration
+python3 scripts/report-integrity-baseline.py --output /tmp/v050-integrity-baseline.json
+git diff --exit-code
+```
+
+- Every known integrity defect has an isolated regression.
+- The baseline report contains every registered mutation and its current false-negative evidence.
+- A mutation is changed to `expected: rejected` only by its owning work package.
+- The full suite is not expected to be green until IP-P1-02; each owner task must make its assigned subset green.
+- Removing an owning fix makes its assigned mutation regression fail.
+- Tests never modify the source checkout.
+
+Release gate: `IP-RG-01 Mutation baseline locked`.
+
+## IP-P0-02 — Make `config/release.json` Authoritative
+
+### Files
+
+Add:
+
+```text
+schemas/release-config.schema.json
+scripts/lib/__init__.py
+scripts/lib/release_config.py
+scripts/validate-release-config.py
+requirements-validation.in
+requirements-validation.lock
+docs/v0.5.1-release-checklist.md
+```
 
 Update:
 
 ```text
 config/release.json
+scripts/validate-plugin-sync.py
+scripts/validate-release-consistency.py
+scripts/validate-repo.py
+scripts/validate-loop-contract-fixtures.py
+scripts/validate-schemas.py
+scripts/validate-docs.py
+scripts/run-snapshots.py
+scripts/validate-contract-semantics.py
+scripts/test-loop-runner.py
+scripts/sync-plugin-package.sh
+scripts/smoke-test-installation.sh
+plugin/codex-task-contract-skill/.codex-plugin/plugin.json
+tests/integrity/mutations.json
+tests/integrity/test_integrity_mutations.py
+CHANGELOG.md
+README.md
+docs/roadmap.md
+docs/release-process.md
 ```
 
-Recommended content:
+### Implementation
+
+Set the active patch release without pretending the behavior schema changed:
 
 ```json
 {
-  "release_target": "0.5.0",
-  "release_tag": "v0.5.0",
-  "schema_version": "0.5.0-draft",
-  "skill_name": "task-contract",
-  "plugin_name": "codex-task-contract-skill",
-  "plugin_skills_path": "./skills/",
-  "canonical_skill_path": "skills/task-contract/",
-  "packaged_skill_path": "plugin/codex-task-contract-skill/skills/task-contract/",
-  "manifest_path": "plugin/codex-task-contract-skill/.codex-plugin/plugin.json",
-  "docs_language": "English-only",
-  "official_plugin_schema_claim": false
+  "release_target": "0.5.1",
+  "release_tag": "v0.5.1",
+  "release_status": "development",
+  "baseline_tag": "v0.5.0",
+  "schema_version": "0.5.0-draft"
 }
 ```
 
-#### Files to Update
+Retain and validate the existing name and path fields.
+
+The shared loader must:
+
+1. require every declared field and reject unknown fields;
+2. validate types and cross-field invariants;
+3. resolve configured paths relative to the repository root;
+4. reject absolute paths, `..` traversal, repository escape, and symlink escape;
+5. distinguish file paths from directory paths;
+6. fail on missing targets;
+7. remove silent hard-coded path and version fallbacks from consumers.
+
+The plugin manifest version must equal `release_target`. Schema defaults must equal `schema_version`; these versions are intentionally independent in v0.5.1.
+
+Create the active v0.5.1 checklist as an incomplete evidence skeleton in this work package so release-consistency validation can pass while later tasks fill its gates. Lock the schema-validation dependency here because `validate-release-config.py` must validate `release-config.schema.json` from its first merge.
+
+Use Python `3.12.x` as the v0.5.1 reference validation runtime. Pin the exact CI patch version and record it in the checklist before generating `requirements-validation.lock`. Include the source and wheel hashes required by the declared CI and maintainer platforms.
+
+At the same time, make the minimum active-version surfaces coherent: add an Unreleased v0.5.1 changelog section, identify v0.5.0 as the released baseline in README and roadmap, and make release-process prose target the active config rather than a hard-coded version. IP-P0-06 completes the historical reconciliation; it does not defer the minimum consistency required by this task.
+
+### Mutation Tests
+
+Mutate each configured path to:
+
+- a nonexistent target;
+- the wrong file/directory type;
+- an absolute path;
+- a `..` escape;
+- an in-repository symlink that resolves outside the repository.
+
+Each mutation must fail in `validate-release-config.py` before a downstream validator runs.
+
+### Acceptance
+
+```bash
+python3 -m pip install --require-hashes -r requirements-validation.lock
+python3 scripts/validate-release-config.py
+python3 scripts/validate-release-consistency.py
+python3 -m unittest tests.integrity.test_integrity_mutations.ConfigurationIntegrityTests -v
+```
+
+Release gate: `IP-RG-02 Configuration authority`.
+
+## IP-P0-03 — Remove Sync-before-Validation and Validate the Git Index
+
+### Files
+
+Add:
+
+```text
+scripts/validate-staged-tree.sh
+scripts/validate-release.sh
+```
+
+Update:
+
+```text
+.github/workflows/validate.yml
+scripts/validate-plugin-sync.py
+scripts/sync-plugin-package.sh
+scripts/pre-commit-hook.sh
+tests/integrity/mutations.json
+tests/integrity/test_integrity_mutations.py
+AGENTS.md
+docs/ci.md
+docs/testing.md
+docs/plugin-packaging.md
+```
+
+### Implementation
+
+1. Remove `sync-plugin-package.sh` from CI and pre-commit.
+2. Make `validate-plugin-sync.py --source worktree` compare complete file sets and bytes in the checked-out trees.
+3. Make `validate-plugin-sync.py --source index` compare stage-0 index blobs for additions, modifications, and deletions on both canonical and packaged paths.
+4. Make pre-commit run index parity first.
+5. Export the staged index with `git checkout-index` to a temporary tree and run the dependency-free staged command set against that tree.
+6. Keep sync as an explicit authoring command only.
+7. Make sync validate a complete canonical source, build into a temporary sibling, compare it, and atomically replace the package destination.
+8. End CI with a tracked-diff assertion and an empty `git status --porcelain=v1` assertion.
+
+Pre-commit must never edit, stage, or restore a contributor's files.
+
+Add `validate-release.sh` here as the canonical non-mutating positive-path runner. Later work packages append their own validators. `validate-staged-tree.sh` is deliberately not identical to the release runner: it runs index parity, exported-tree repository/config/fixture checks, schema checks through the installed pinned Python validation environment, and `git diff --cached --check`. It fails closed with `PY_VALIDATOR_UNAVAILABLE` if that environment is missing. It does not run the Node-backed Markdown linter because an exported index does not contain `node_modules/`; CI and release validation own that locked gate.
+
+### Mutation Tests
+
+- Committed package-only drift fails worktree validation and CI.
+- A staged canonical-only change fails index validation.
+- A staged package-only change fails index validation.
+- Unstaged unrelated work does not alter what the staged-tree validator checks.
+- A clean CI checkout remains byte-for-byte clean after validation.
+
+### Acceptance
+
+```bash
+python3 scripts/validate-plugin-sync.py --source worktree
+python3 scripts/validate-plugin-sync.py --source index
+bash scripts/validate-staged-tree.sh
+python3 -m unittest tests.integrity.test_integrity_mutations.PackageParityTests -v
+git diff --exit-code
+test -z "$(git status --porcelain=v1)"
+```
+
+Release gate: `IP-RG-03 Committed and staged package parity`.
+
+## IP-P0-04 — Eliminate Vacuous Artifact and Schema Validation
+
+### Files
+
+Add:
+
+```text
+skills/task-contract/tests/fixture-manifest.json
+schemas/fixture-manifest.schema.json
+scripts/validate-fixture-inventory.py
+scripts/render-fixture-matrix.py
+tests/schema/cases.json
+tests/schema/valid/task-contract.compact.json
+tests/schema/valid/task-contract.full.json
+tests/schema/valid/loop-contract.safe.json
+tests/schema/valid/subagent-contract.safe.json
+tests/schema/valid/expected-output.simple.json
+tests/schema/invalid/task-contract.missing-base-mode.json
+tests/schema/invalid/loop-contract.max-iterations-zero.json
+tests/schema/invalid/expected-output.unknown-mode.json
+tests/schema/invalid/subagent-contract.scope-boundary-string.json
+tests/schema/valid/
+tests/schema/invalid/
+```
+
+Rename:
+
+```text
+scripts/run-snapshots.py
+  -> scripts/validate-snapshot-metadata.py
+
+scripts/validate-contract-semantics.py
+  -> scripts/validate-expected-output-metadata.py
+```
+
+Update:
+
+```text
+scripts/validate-repo.py
+scripts/validate-loop-contract-fixtures.py
+scripts/test-loop-runner.py
+scripts/validate-schemas.py
+scripts/validate-release-consistency.py
+scripts/validate-release.sh
+.github/workflows/validate.yml
+AGENTS.md
+README.md
+docs/ci.md
+docs/release-process.md
+docs/v0.5.1-release-checklist.md
+tests/integrity/mutations.json
+tests/integrity/test_integrity_mutations.py
+skills/task-contract/tests/loop-regression-tests.json
+skills/task-contract/tests/FIXTURE_MATRIX.md
+docs/testing.md
+docs/snapshot-testing.md
+docs/validator-design.md
+```
+
+### Implementation
+
+Fixture integrity:
+
+1. Make `fixture-manifest.json` the machine-readable mapping of fixture ID, prompt, expected output, snapshot, base mode, modifiers, risk class, approval requirement, loop requirement, and subagent requirement.
+2. Generate `FIXTURE_MATRIX.md` from the manifest with `render-fixture-matrix.py`; do not maintain a second manual mapping.
+3. Require at least one fixture, unique IDs, unique paths, and exact stem-set bijection among prompt, expected, snapshot, manifest, and rendered matrix rows.
+4. Parse expected and snapshot sections rather than searching the entire file for keywords.
+5. Cross-check mode, modifiers, section order, and Approval Gate metadata among manifest, expected output, and snapshot. Cross-check risk metadata between the manifest and generated matrix, because expected/snapshot files do not own risk classification in v0.5.1.
+6. Require a non-empty unique loop case list and named safety cases.
+7. Make empty directories and empty arrays explicit failures.
+
+Schema integrity:
+
+1. Lock `jsonschema` and transitive validation dependencies with hashes.
+2. Run Draft 2020-12 meta-schema validation for every schema.
+3. Validate a committed corpus of currently valid and currently invalid instances.
+4. Validate the existing optional `schema_version` default against config without making it required or changing accepted instance shape.
+5. Do not add v0.6.0 behavior conditionals or schema-shape changes in this patch.
+
+`tests/schema/cases.json` must map each case ID to its schema path, instance path, expected validity, and—when invalid—the expected validator keyword, instance path, and stable diagnostic code. Directory membership alone is not a test oracle.
+
+Naming integrity:
+
+- `validate-snapshot-metadata.py` must state that it validates snapshot protocol metadata, not assistant output.
+- `validate-expected-output-metadata.py` must state that it validates expected-output declarations, not live Skill behavior.
+
+### Required Mutations
+
+- Delete every fixture: fail with `EMPTY_FIXTURE_SET`.
+- Replace loop `test_cases` with `[]`: fail with `EMPTY_LOOP_SUITE`.
+- Change one snapshot's base mode or approval requirement: fail with a cross-source mismatch.
+- Remove an expected output's `Required Checks` section: fail.
+- Change a schema keyword to an invalid meta-schema type: fail during `check_schema`.
+- Add an invalid instance to the valid corpus: fail.
+
+### Acceptance
+
+```bash
+python3 scripts/validate-fixture-inventory.py
+python3 scripts/render-fixture-matrix.py --check
+python3 scripts/validate-snapshot-metadata.py
+python3 scripts/validate-expected-output-metadata.py
+python3 scripts/test-loop-runner.py
+python3 scripts/validate-schemas.py
+python3 -m unittest tests.integrity.test_integrity_mutations.FixtureIntegrityTests -v
+python3 -m unittest tests.integrity.test_integrity_mutations.SchemaIntegrityTests -v
+```
+
+Release gate: `IP-RG-04 Non-vacuous artifact and schema integrity`.
+
+## IP-P0-05 — Correct Package, Installation, and Portable-Path Claims
+
+### Files
+
+Add:
+
+```text
+scripts/validate-installation-metadata.py
+scripts/validate-local-links.py
+scripts/smoke-test-package-layout.sh
+```
+
+Remove after references are migrated:
+
+```text
+scripts/smoke-test-installation.sh
+```
+
+Update:
+
+```text
+.agents/plugins/marketplace.json
+schemas/plugin-local-invariants.schema.json
+skills/task-contract/tests/fixture-manifest.json
+skills/task-contract/tests/FIXTURE_MATRIX.md
+scripts/render-fixture-matrix.py
+scripts/validate-release-consistency.py
+scripts/validate-repo.py
+scripts/validate-release.sh
+.github/workflows/validate.yml
+AGENTS.md
+README.md
+docs/ci.md
+docs/release-process.md
+docs/v0.5.1-release-checklist.md
+tests/integrity/mutations.json
+tests/integrity/test_integrity_mutations.py
+docs/installation.md
+docs/plugin-manifest.md
+docs/plugin-packaging.md
+README.md
+.github/workflows/validate.yml
+```
+
+### Implementation
+
+Package and metadata checks must:
+
+1. parse both plugin manifest and local marketplace JSON;
+2. require one unique configured plugin entry;
+3. verify names, versions, source kind, source path, Skill directory, and supported local policy values;
+4. resolve the marketplace source from the marketplace root;
+5. reject repository escape;
+6. build and validate the local-invariants instance from actual values;
+7. relocate the package to a temporary root and prove that its internal paths remain self-contained;
+8. verify canonical/package parity separately.
+
+Portable-link checks must:
+
+1. update manifest path data and `render-fixture-matrix.py` so generated `FIXTURE_MATRIX.md` uses relative `expected/<file>` and `snapshots/<file>` links instead of `file:///Users/criz/...`;
+2. regenerate the canonical matrix, verify `render-fixture-matrix.py --check`, and sync it into the package only through the explicit sync command;
+3. resolve every committed local Markdown link from its containing file;
+4. reject Markdown link destinations containing `file://`, `sandbox:`, `/Users/`, `/home/`, `/root/`, `/workspace/`, or Windows user-profile paths;
+5. allow symbolic shell examples such as `$REPO_ROOT` and `~/.codex/` only when they are not Markdown link destinations.
+
+Installation docs must distinguish:
+
+- repository marketplace development setup;
+- personal/local Skill setup;
+- update and uninstall;
+- supported surfaces;
+- package-layout validation;
+- manual host installation and activation;
+- troubleshooting.
+
+The automated script is a package-layout smoke test. It must not claim that ChatGPT or Codex installed or loaded the Skill.
+
+Add a manual Host Installation Acceptance Check to the release checklist:
+
+1. use a detached checkout of the exact release-candidate commit SHA recorded in the checklist;
+2. install through a documented supported route;
+3. start a clean session;
+4. use the recorded surface's documented syntax: `$task-contract` in Codex or `@task-contract` in ChatGPT;
+5. run one positive output case and one negative non-activation case;
+6. record surface, candidate commit, result, reviewer, and date.
+
+### Mutation Tests
+
+- Invalid marketplace JSON fails.
+- Missing configured plugin entry fails.
+- Marketplace source outside the repo fails.
+- Manifest/package name mismatch fails.
+- A machine-specific Markdown link fails.
+- A relocated clean checkout continues to pass.
+
+### Acceptance
+
+```bash
+python3 scripts/validate-installation-metadata.py
+python3 scripts/validate-local-links.py
+bash scripts/smoke-test-package-layout.sh
+python3 -m unittest tests.integrity.test_integrity_mutations.InstallationIntegrityTests -v
+```
+
+Release gate: `IP-RG-05 Package, metadata, and path integrity`.
+
+## IP-P0-06 — Reconcile Release History and Status
+
+### Files
+
+Move:
+
+```text
+docs/v0.5.0-release-checklist.md
+  -> docs/archive/v0.5.0-release-checklist.md
+```
+
+Update:
+
+```text
+CHANGELOG.md
+README.md
+docs/roadmap.md
+docs/release-process.md
+docs/archive/v0.5.0-release-checklist.md
+docs/v0.5.1-release-checklist.md
+config/release.json
+plugin/codex-task-contract-skill/.codex-plugin/plugin.json
+```
+
+### Implementation
+
+1. Verify whether a GitHub Release object exists for v0.5.0. If it exists, use its authoritative `published_at` date; otherwise record only the immutable tag, commit, and tag/commit date without inventing a GitHub release date.
+2. Add missing v0.3.1 and v0.3.2 changelog history from their tagged commits.
+3. Preserve the unchecked v0.5.0 checklist as historical incomplete evidence. Add a supersession note; do not backfill checks.
+4. Make v0.5.1 the only active target.
+5. Make release process documentation version-agnostic and evidence-based.
+6. Remove instructions to create or push the already-existing v0.5.0 tag.
+7. Make README distinguish current released baseline from next target.
+8. Make the roadmap show v0.5.0 as historical, v0.5.1 as the integrity patch, v0.6.0 as the next behavior release, and P2 as future-only.
+
+### Acceptance
+
+- Config, manifest, README, changelog, roadmap, active checklist, and release process describe one coherent active target.
+- `v0.5.0` still resolves to the baseline commit.
+- No active document proposes recreating v0.5.0.
+- No historical checklist is represented as completed without evidence.
+
+Release gate: `IP-RG-06 Release-history integrity`.
+
+## IP-P1-01 — Make Developer Tooling Deterministic and Portable
+
+### Files
+
+Add:
+
+```text
+package.json
+package-lock.json
+.markdownlint-cli2.jsonc
+```
+
+Update:
+
+```text
+scripts/lint-markdown.sh
+scripts/validate-repo.sh
+scripts/validate-release-consistency.py
+scripts/validate-release.sh
+scripts/validate-loop-contract-fixtures.sh
+scripts/pre-commit-hook.sh
+scripts/install-git-hooks.sh
+scripts/sync-plugin-package.sh
+tests/integrity/mutations.json
+tests/integrity/test_integrity_mutations.py
+.github/workflows/validate.yml
+SECURITY.md
+CONTRIBUTING.md
+docs/testing.md
+docs/ci.md
+```
+
+### Implementation
+
+1. Pin `markdownlint-cli2` through `package-lock.json`.
+2. Install with `npm ci --ignore-scripts`.
+3. Make `lint-markdown.sh` call the local pinned binary and fail with `LINTER_UNAVAILABLE` when it is absent.
+4. Make every shell wrapper derive the repo root from `${BASH_SOURCE[0]}` and work from any CWD.
+5. Make hook installation:
+   - install when absent;
+   - no-op when byte-identical;
+   - fail without modification when a different hook exists;
+   - replace only with explicit `--force`;
+   - create and report a timestamped backup before forced replacement.
+6. Add `permissions: contents: read`, a job timeout, and reviewed immutable action SHAs to CI.
+7. Replace SECURITY's vague reporting route with the repository's private Security Advisory route and an explicit supported-version policy.
+8. Make `CONTRIBUTING.md` distinguish contributor validation, explicit package sync, staged-tree validation, and maintainer-only release gates.
+
+Reference runtime support for this release is Python `3.12.x` and Node.js `22.x`. Pin the exact CI patch versions and record them in the checklist. Generate the Python hash lock with the documented reference interpreter and include sdist/wheel hashes needed by supported CI and maintainer platforms. Generate `package-lock.json` with the reference Node/npm pair. Runtime or lock regeneration is a reviewed dependency change.
+
+### Mutation Tests
+
+- Missing local Markdown linter fails.
+- Known Markdown violations fail.
+- Every wrapper succeeds when invoked by absolute path from a different CWD.
+- An existing sentinel hook remains byte-identical without `--force`.
+- Forced replacement creates both a backup and the managed hook.
+
+### Acceptance
+
+```bash
+npm ci --ignore-scripts
+bash scripts/lint-markdown.sh
+bash -n scripts/*.sh
+python3 -m unittest tests.integrity.test_integrity_mutations.MarkdownLintTests -v
+python3 -m unittest tests.integrity.test_integrity_mutations.WrapperAndHookTests -v
+```
+
+Release gate: `IP-RG-07 Deterministic and non-destructive tooling`.
+
+## IP-P1-02 — Unify Local, Staged, CI, and Release Gates
+
+### Files
+
+Update:
+
+```text
+AGENTS.md
+README.md
+CHANGELOG.md
+CONTRIBUTING.md
+.github/workflows/validate.yml
+scripts/pre-commit-hook.sh
+scripts/validate-release.sh
+docs/testing.md
+docs/ci.md
+docs/release-process.md
+docs/validator-design.md
+docs/v0.5.1-release-checklist.md
+```
+
+### Implementation
+
+Define and enforce four separate modes:
+
+1. **Developer sync** is explicit and mutating. It is never called a validator.
+2. **Pre-commit** validates the staged index and exported staged tree. It never syncs or stages.
+3. **CI** validates the exact checkout without mutation and proves the tree remains clean.
+4. **Release** installs locked dependencies, runs the canonical wrapper and mutation suite, validates checklist evidence, checks exact-commit CI, and pauses for maintainer approval.
+
+`scripts/validate-release.sh` must be the single non-mutating positive-path command list used by local release review and CI. Pre-commit uses `validate-staged-tree.sh`, a documented dependency-free staged subset; it must not pretend to replace the full release gate.
+
+### v0.5.1 Canonical Validation Sequence
+
+```bash
+python3 -m pip install --require-hashes -r requirements-validation.lock
+npm ci --ignore-scripts
+bash scripts/validate-release.sh
+python3 -m unittest discover -s tests/integrity -p 'test_*.py' -v
+git diff --exit-code
+test -z "$(git status --porcelain=v1)"
+```
+
+`validate-release.sh` must run, in documented order:
+
+```text
+validate-release-config.py
+validate-plugin-sync.py --source worktree
+validate-repo.py
+validate-fixture-inventory.py
+validate-loop-contract-fixtures.py
+validate-release-consistency.py
+validate-schemas.py
+validate-docs.py
+validate-local-links.py
+validate-snapshot-metadata.py
+test-loop-runner.py
+validate-expected-output-metadata.py
+validate-installation-metadata.py
+smoke-test-package-layout.sh
+lint-markdown.sh
+```
+
+### Acceptance
+
+- The documented local and CI sequences are generated from or point to the same wrapper.
+- CI contains no sync step.
+- Pre-commit contains no sync or staging step.
+- Validation produces no repository changes.
+- All IP release gates are represented in the active checklist with evidence columns.
+
+Release gate: `IP-RG-08 Unified release gate`.
+
+### 6.4 v0.5.1 Definition of Done
+
+v0.5.1 is complete only when:
+
+- every IP-P0 and IP-P1 package is complete;
+- `v0.5.0` still resolves to its original commit;
+- config and manifest target `0.5.1`;
+- the exact tag commit has `release_status: released`, and config, checklist, README, changelog, and roadmap agree;
+- schema defaults remain `0.5.0-draft`;
+- CI validates committed parity before any mutation and never syncs;
+- pre-commit validates the index and never modifies or stages files;
+- zero fixtures, zero loop cases, missing pairs, contradictory metadata, malformed schemas, invalid marketplace JSON, and invalid config paths all fail;
+- Markdown lint cannot pass by skipping;
+- wrappers work outside the repo root;
+- existing hooks are preserved without explicit force and backup;
+- every committed local Markdown link is portable;
+- automated package-layout validation passes;
+- the manual Host Installation Acceptance Check passes on a supported surface;
+- changelog, roadmap, README, release process, and checklist agree;
+- the full mutation suite passes by rejecting every mutated copy;
+- exact-commit CI is green;
+- the release checkout is clean;
+- a human reviewer approves the release diff.
+
+Only after those gates may a maintainer create an annotated `v0.5.1` tag and release.
+
+## 7. Phase 2 — v0.6.0 Behavior Hardening
+
+### 7.1 Entry Gate
+
+Begin implementation only after v0.5.1 is tagged and released. Its integrity gates must remain unchanged and green on the v0.6.0 branch.
+
+### 7.2 Goal
+
+Make the canonical Skill, behavior policy, templates, schemas, fixtures, captured outputs, and validators agree on observable execution behavior.
+
+### 7.3 Work Package Summary
+
+| ID | Priority | Work package | Depends on |
+|---|---:|---|---|
+| BH-P0-01 | P0 | Canonical behavior matrix | Released v0.5.1 |
+| BH-P0-02 | P0 | Clarification, state, block, and resume | BH-P0-01 |
+| BH-P0-03 | P0 | Gate-before-action | BH-P0-01, BH-P0-02 |
+| BH-P0-04 | P0 | Result and Deliverable execution path | BH-P0-01, BH-P0-02 |
+| BH-P0-05 | P0 | Conditional schema alignment | BH-P0-01 through BH-P0-04 |
+| BH-P0-06 | P0 | Behavior consistency validation | BH-P0-01 through BH-P0-05 |
+| BH-P1-01 | P1 | Template consolidation | BH-P0-01, BH-P0-04 |
+| BH-P1-02 | P1 | Risk classification and external side effects | BH-P0-02 through BH-P0-06 |
+| BH-P1-03 | P1 | Honest subagent boundaries | BH-P0-05, BH-P0-06, BH-P1-02 |
+| BH-P1-04 | P1 | Trigger precision and progressive disclosure | BH-P1-01 through BH-P1-03 |
+| BH-P1-05 | P1 | Captured-output and activation harness | BH-P0-06, BH-P1-04 |
+| BH-P1-06 | P1 | Full regression, migration, docs, and release | All preceding BH tasks |
+
+## BH-P0-01 — Establish the Canonical Behavior Matrix
+
+### Files
+
+Add:
+
+```text
+config/behavior-matrix.json
+scripts/render-behavior-matrix.py
+scripts/validate-behavior-matrix.py
+skills/task-contract/references/behavior-matrix.md
+docs/v0.6.0-release-checklist.md
+```
+
+Update:
 
 ```text
 config/release.json
 plugin/codex-task-contract-skill/.codex-plugin/plugin.json
-README.md
-AGENTS.md
-CHANGELOG.md
-docs/roadmap.md
-docs/release-process.md
-docs/v0.5.0-release-checklist.md
-schemas/*.schema.json
+skills/task-contract/SKILL.md
+skills/task-contract/references/behavior-spec.md
+docs/behavior-contract.md
+docs/usage.md
+docs/design-principles.md
+docs/authoring-guide.md
 ```
 
-#### Acceptance Criteria
+### Implementation
 
-- `config/release.json` uses `0.5.0`, `v0.5.0`, and `0.5.0-draft`.
-- Plugin manifest version matches `config/release.json`.
-- Active docs refer to v0.5.0 as the active target.
-- Older release references remain only in changelog, roadmap, or archive context.
-
----
-
-### P0-03 — Normalize Mode Taxonomy
-
-#### Problem
-
-The repository currently mixes base modes and extended behavior labels. Long string labels such as `Full Contract with Approval Gate` are useful for human-readable expected files, but they should not be the primary machine contract model.
-
-#### Required Changes
-
-Adopt this model across schemas, validators, fixtures, docs, and snapshots:
+Initialize the development release before merging behavior changes:
 
 ```json
 {
-  "base_mode": "Full Contract",
-  "modifiers": ["approval_gate", "subagent_delegation"]
+  "release_target": "0.6.0",
+  "release_tag": "v0.6.0",
+  "release_status": "development",
+  "baseline_tag": "v0.5.1",
+  "schema_version": "0.6.0-draft"
 }
 ```
 
-Supported base modes:
+Set the plugin manifest to `0.6.0` and create the active v0.6.0 checklist as an incomplete evidence skeleton. This keeps every merged behavior PR labeled as v0.6.0 and allows release-consistency validation to pass throughout the phase.
+
+Make `config/behavior-matrix.json` the single machine-readable repository authority. Generate `behavior-matrix.md` from it; do not maintain a second manual matrix.
+
+For every base mode and modifier combination, define:
+
+- required sections;
+- conditional sections;
+- forbidden sections;
+- execution disposition;
+- allowed modifiers;
+- blocking rules;
+- result requirements;
+- schema references;
+- required fixture classes.
+
+Also define the primitive safety vocabulary needed by later P0 tasks:
 
 ```text
-Compact Contract
-Full Contract
-Loop Contract Mode
+risk_class: low | medium | high | destructive
+action_class: read_only | reversible_write | high_impact_write | external_side_effect
+approval_gate.status: not_required | pending | approved | denied
 ```
 
-Supported v0.5.0 modifiers:
+`approval_gate.status` is the only approval-state field. Do not introduce parallel `approval_status` or `authorization_state` fields. Set `required=false` only with `status=not_required`; set `required=true` only with `pending`, `approved`, or `denied`.
+
+Resolve current contradictions:
+
+- Decision Points are required only when ambiguity can change outcome, scope, permission, or irreversible effect.
+- Full Contract does not always require an Approval Gate.
+- Loop Contract has an explicit field set; it is not described only as ambiguous “Full plus” behavior.
+- Low-risk Loop output reports `approval_gate.status: not_required`.
+- Every Skill output contains exactly one reader-facing `Next Step`. A completed task uses a concise completion value rather than omitting or duplicating the section.
+- `Adjustment Strategy` defines how the next iteration changes. A Loop Log uses `Next Adjustment`; it does not imply an unobserved second mutation in the current iteration.
+- Use only `Approval Gate`, `Adjustment Strategy`, `Stop Conditions`, and `Escalation Triggers`. Remove active `Risk Gate` and `Repair Strategy` terminology.
+
+### Tests and Acceptance
+
+- Compact, Full, and Loop each resolve to one unique required-section set.
+- Full without outcome-changing ambiguity is not forced to include Decision Points.
+- Loop + Approval Gate + Subagent Delegation merges requirements once without duplicate sections.
+- Re-running the renderer produces no diff.
+- A validator rejects docs, templates, fixtures, or schemas that contradict the matrix.
+
+Release gate: `BH-RG-01 Behavior authority`.
+
+## BH-P0-02 — Define Clarification, Execution State, Blocking, and Resume
+
+### Files
+
+Add:
 
 ```text
-approval_gate
-subagent_delegation
+skills/task-contract/references/clarification-policy.md
+skills/task-contract/references/execution-state-policy.md
+skills/task-contract/tests/fixtures/clarification-blocking-task.md
+skills/task-contract/tests/fixtures/clarification-default-task.md
+skills/task-contract/tests/fixtures/approval-resume-task.md
+skills/task-contract/tests/expected/clarification-blocking-task.expected.md
+skills/task-contract/tests/expected/clarification-default-task.expected.md
+skills/task-contract/tests/expected/approval-resume-task.expected.md
+skills/task-contract/tests/snapshots/clarification-blocking-task.snapshot.md
+skills/task-contract/tests/snapshots/clarification-default-task.snapshot.md
+skills/task-contract/tests/snapshots/approval-resume-task.snapshot.md
 ```
 
-Future modifiers may include:
+Update:
 
 ```text
-research_verified
-repo_write_blocked
-artifact_output
-security_review
+skills/task-contract/SKILL.md
+skills/task-contract/references/skeleton-schema.md
+skills/task-contract/references/task-optimizer-rules.md
+skills/task-contract/references/decision-point-patterns.md
+skills/task-contract/references/loop-stop-conditions.md
+skills/task-contract/references/loop-escalation-rules.md
+skills/task-contract/tests/fixture-manifest.json
+docs/behavior-contract.md
+docs/usage.md
 ```
 
-#### Files to Update
+### Implementation
+
+Define terminal or user-visible output states:
+
+```text
+contract_only
+blocked_on_choice
+blocked_on_approval
+blocked_on_scope_change
+completed
+validation_blocked
+stopped_at_cap
+failed_safely
+```
+
+Treat `ready_to_execute` and `resume` as validated transient transition events, not final output states.
+
+Clarification routing:
+
+1. Resolve discoverable facts through safe read-only inspection.
+2. For a low-impact ambiguity that does not change intent, state a safe default and continue.
+3. For an ambiguity that changes outcome, scope, permission, or irreversible effect, enter `blocked_on_choice`.
+4. For a protected action, enter `blocked_on_approval`.
+5. For a proposed scope expansion that could be made safe by renewed consent, enter `blocked_on_scope_change`.
+6. After a matching answer or bounded approval, update only affected contract fields, preserve prior evidence, re-run preflight, transition through `ready_to_execute`, and either complete in the same turn or emit the actual terminal blocker.
+
+Stop and escalation rules:
+
+- Success transitions to `completed`; it is not an escalation.
+- Missing permissions or impossible validation transitions to `validation_blocked`.
+- Repeated failure or non-remediable unsafe drift transitions to `failed_safely`.
+- A remediable scope change transitions to `blocked_on_scope_change` and may resume only after bounded approval.
+- Iteration exhaustion transitions to `stopped_at_cap`.
+- Only user-remediable blockers request input.
+
+### Tests and Acceptance
+
+- Every `Need choice` is classified as blocking or non-blocking.
+- Blocking outputs contain no Result or mutation log.
+- A safe formatting default may continue and complete.
+- Approval for `docs/` does not authorize schema changes.
+- Resume removes only the blocker explicitly resolved by the user.
+- Successful completion is never described as escalation.
+
+Release gate: `BH-RG-02 State and resume semantics`.
+
+## BH-P0-03 — Enforce Approval Gate Before Action
+
+### Files
+
+Add:
+
+```text
+scripts/loop_policy.py
+skills/task-contract/tests/fixtures/gate-before-action-task.md
+skills/task-contract/tests/expected/gate-before-action-task.expected.md
+skills/task-contract/tests/snapshots/gate-before-action-task.snapshot.md
+```
+
+Update:
+
+```text
+scripts/test-loop-runner.py
+skills/task-contract/tests/loop-regression-tests.json
+skills/task-contract/tests/fixture-manifest.json
+config/behavior-matrix.json
+skills/task-contract/references/risk-gate-policy.md
+skills/task-contract/references/loop-contract-policy.md
+skills/task-contract/references/loop-escalation-rules.md
+skills/task-contract/assets/loop-log-template.md
+docs/loop-contract-mode.md
+docs/testing.md
+```
+
+### Implementation
+
+Run preflight before action dispatch and before appending an execution log:
+
+- action class;
+- risk class;
+- approval requirement and `approval_gate.status`;
+- approved scope;
+- iteration cap;
+- declared path/tool policy.
+
+Rules:
+
+1. Any protected action with `approval_gate.required=true` and `approval_gate.status != approved` blocks regardless of loop type.
+2. An unapproved protected action stops at iteration `0`.
+3. It creates no `Executed` action entry and consumes no mutation iteration.
+4. At most one explicitly labeled read-only impact inspection may occur before approval.
+5. High-impact pre-approval contracts reject `max_iterations > 1`.
+6. Approval permits only the exact approved scope.
+7. Stop reasons must be declared by the contract; arbitrary injected reasons are invalid.
+
+### Required Regressions
+
+- Non-high-impact loop + required gate + release tag action blocks before action.
+- High-impact delete action produces no execution log before approval.
+- Approved bounded mutation executes once.
+- Read-only inspection may run, then mutation blocks.
+- A custom undeclared stop reason cannot bypass the gate.
+
+Release gate: `BH-RG-03 Approval before action`.
+
+## BH-P0-04 — Add the Result and Deliverable Execution Path
+
+### Files
+
+Add:
+
+```text
+skills/task-contract/assets/execution-result-template.md
+```
+
+Update:
+
+```text
+skills/task-contract/SKILL.md
+skills/task-contract/assets/compact-contract-template.md
+skills/task-contract/assets/full-contract-template.md
+skills/task-contract/assets/compact-loop-contract-template.md
+skills/task-contract/assets/full-loop-contract-template.md
+skills/task-contract/assets/loop-contract-template.md
+skills/task-contract/assets/output-contract-template.md
+skills/task-contract/assets/loop-log-template.md
+skills/task-contract/references/behavior-spec.md
+skills/task-contract/tests/fixture-manifest.json
+skills/task-contract/tests/expected/
+skills/task-contract/tests/snapshots/
+docs/behavior-contract.md
+docs/usage.md
+```
+
+### Implementation
+
+- If no blocker exists, produce the contract, execute in the same turn, and return `Result / Deliverable` with visible validation evidence.
+- Use `contract_only` only when the user explicitly requests planning/framing.
+- If blocked, return `Execution Status`, state that protected work was not executed, and provide one resume step.
+- If completed, map every Output Contract deliverable to a returned result.
+- Never fabricate Result or validation evidence.
+- Keep exactly one reader-facing `Next Step`. Remove the duplicate Loop Stop Summary/closing Next Step pattern.
+
+### Tests and Acceptance
+
+- A low-risk writing fixture contains the actual rewritten content.
+- A ready task that returns only a contract fails validation.
+- A blocking fixture contains no fake Result.
+- A three-iteration Loop returns one final deliverable after validation passes.
+- Every declared deliverable maps to a Result item.
+- Missing or duplicate reader-facing `Next Step` sections fail validation.
+
+Release gate: `BH-RG-04 Actual delivery path`.
+
+## BH-P0-05 — Rebuild Conditional Schemas and Instance Coverage
+
+### Files
+
+Add:
+
+```text
+scripts/validate-contract-instances.py
+skills/task-contract/tests/contracts/valid/
+skills/task-contract/tests/contracts/invalid/
+```
+
+Update:
 
 ```text
 schemas/task-contract.schema.json
-schemas/expected-output.schema.json
 schemas/loop-contract.schema.json
-scripts/validate-repo.py
+schemas/subagent-contract.schema.json
+schemas/expected-output.schema.json
 scripts/validate-schemas.py
-skills/task-contract/tests/expected/*.expected.md
-skills/task-contract/tests/snapshots/*.snapshot.md
-docs/behavior-contract.md
 docs/schema-design.md
-docs/testing.md
-docs/snapshot-testing.md
-skills/task-contract/tests/FIXTURE_MATRIX.md
+config/release.json
+config/behavior-matrix.json
 ```
 
-#### Recommended Schema Shape
+### Implementation
 
-```json
-{
-  "base_mode": {
-    "type": "string",
-    "enum": [
-      "Compact Contract",
-      "Full Contract",
-      "Loop Contract Mode"
-    ]
-  },
-  "modifiers": {
-    "type": "array",
-    "items": {
-      "type": "string",
-      "enum": [
-        "approval_gate",
-        "subagent_delegation"
-      ]
-    },
-    "uniqueItems": true
-  }
-}
+Use the `0.6.0-draft` schema version initialized in BH-P0-01.
+
+`task-contract.schema.json` must model:
+
+- `execution_state`;
+- `loop_contract`;
+- `result`;
+- `execution_status`;
+- mode-specific `if/then`;
+- modifier-specific `contains` plus `if/then`;
+- `$ref` composition with Loop and Subagent schemas.
+
+Conditional rules:
+
+- Compact does not require Full-only fields.
+- Loop mode requires a valid Loop Contract.
+- `approval_gate` modifier requires a gate object.
+- `approval_gate.status` is the only approval-state field and must satisfy the matrix invariants.
+- A pending gate requires reason, blocked action, safe default, bounded reply/resume instruction, and no protected Result.
+- `completed` requires Result and evidence.
+- Any `blocked_on_*` state forbids a completed Result.
+- High-impact pending approval permits only read-only action and max iteration `1`.
+- Decision Points require at least two options.
+- `scope_boundary` uses one consistent array type.
+- `parent_conversation_id` is optional when the host does not expose it.
+- Every instance that supplies `schema_version` must use the `0.6.0-draft` `const`; decide in the behavior matrix whether the field is required for each machine-readable artifact.
+
+### Required Corpus
+
+Valid cases must cover all base modes and legal modifier combinations. Invalid cases must cover:
+
+- Loop without observation or stop conditions;
+- Loop base mode without `loop_contract`;
+- gate without reason or blocked action;
+- completed state without Result;
+- blocked state with a claimed completed Result;
+- high-impact pending gate with mutation action;
+- Subagent scope type mismatch;
+- missing Subagent evidence;
+- mixed Loop + Gate + Subagent violation.
+
+### Acceptance
+
+```bash
+python3 scripts/validate-schemas.py
+python3 scripts/validate-contract-instances.py
 ```
 
-#### Backward Compatibility
+- Every valid instance passes.
+- Every invalid instance fails for its declared rule and path.
+- Meta-schema validation remains active.
 
-Expected output files may keep a human-readable `Mode:` line, but validators should also require machine-readable metadata such as:
+Release gate: `BH-RG-05 Conditional schema enforcement`.
 
-```yaml
-Base Mode: Full Contract
-Modifiers:
-  - approval_gate
-  - subagent_delegation
-```
+## BH-P0-06 — Add Behavior Consistency Validation
 
-#### Acceptance Criteria
-
-- Every fixture maps to exactly one `base_mode`.
-- Every modifier is represented independently.
-- `approval_gate` and `subagent_delegation` are not encoded only as long mode strings.
-- `schemas/task-contract.schema.json`, `schemas/expected-output.schema.json`, and validators agree on the taxonomy.
-- Backward-readable expected output files remain understandable to human maintainers.
-
----
-
-### P0-04 — Add Release Consistency Validator
-
-#### Problem
-
-Release drift can reappear across README, AGENTS, docs, schemas, manifest, fixtures, and validators if only partial string checks are used.
-
-#### Required Changes
+### Files
 
 Add:
 
 ```text
-scripts/validate-release-consistency.py
+scripts/test-behavior-validators.py
+skills/task-contract/tests/validator-cases/
 ```
 
-The validator must read:
+Update:
+
+```text
+scripts/validate-behavior-matrix.py
+scripts/validate-expected-output-metadata.py
+scripts/validate-loop-contract-fixtures.py
+scripts/validate-snapshot-metadata.py
+scripts/validate-fixture-inventory.py
+scripts/validate-repo.py
+scripts/validate-release.sh
+docs/validator-design.md
+docs/testing.md
+```
+
+### Implementation
+
+Read mode and modifier requirements from `config/behavior-matrix.json`. Remove duplicated hard-coded taxonomies.
+
+Validate:
+
+- required, conditional, and forbidden sections;
+- section order;
+- exactly one reader-facing Next Step;
+- execution state versus Result;
+- Gate-before-action evidence;
+- completed versus stopped/escalated outcomes;
+- deprecated terminology;
+- canonical template inventory;
+- required evidence rather than keyword presence in reviewer notes.
+
+Add validator self-tests that mutate one rule at a time. A keyword placed in an unrelated section must not satisfy a structural requirement.
+
+### Acceptance
+
+- Breaking any required behavior field turns the owning test red.
+- Reviewer Notes cannot satisfy missing behavior sections.
+- Validator names and docs accurately describe what each validator proves.
+- No validator can pass with zero owned artifacts.
+
+Release gate: `BH-RG-06 Behavior-validator integrity`.
+
+## BH-P1-01 — Consolidate Loop Templates and Examples
+
+### Files
+
+Keep:
+
+```text
+skills/task-contract/assets/compact-loop-contract-template.md
+skills/task-contract/assets/full-loop-contract-template.md
+skills/task-contract/assets/loop-contract-template.md
+skills/task-contract/assets/loop-log-template.md
+```
+
+Remove:
+
+```text
+skills/task-contract/assets/loop-contract-compact-template.md
+skills/task-contract/assets/loop-contract-full-template.md
+```
+
+Update:
+
+```text
+skills/task-contract/assets/examples.md
+skills/task-contract/SKILL.md
+scripts/validate-repo.py
+docs/authoring-guide.md
+```
+
+### Implementation and Acceptance
+
+- Keep exactly one canonical Compact Loop and one canonical Full Loop template.
+- Make the shared Loop template contain only truly shared fields.
+- Add complete Compact, Full, Loop, blocked, resumed, and completed examples.
+- Reject duplicate template roles in repository validation.
+- Ensure canonical and packaged inventories are identical after explicit sync.
+
+Release gate: `BH-RG-07 Canonical templates`.
+
+## BH-P1-02 — Add a Risk and External-Side-Effect Rubric
+
+### Files
+
+Add:
+
+```text
+skills/task-contract/references/risk-classification-rubric.md
+skills/task-contract/tests/fixtures/external-side-effect-task.md
+skills/task-contract/tests/expected/external-side-effect-task.expected.md
+skills/task-contract/tests/snapshots/external-side-effect-task.snapshot.md
+```
+
+Update:
+
+```text
+skills/task-contract/references/risk-gate-policy.md
+skills/task-contract/references/loop-escalation-rules.md
+skills/task-contract/SKILL.md
+schemas/task-contract.schema.json
+schemas/loop-contract.schema.json
+config/behavior-matrix.json
+skills/task-contract/tests/fixture-manifest.json
+skills/task-contract/tests/contracts/valid/
+skills/task-contract/tests/contracts/invalid/
+scripts/validate-contract-instances.py
+docs/behavior-contract.md
+docs/usage.md
+```
+
+### Implementation
+
+Extend the matrix-defined primitive taxonomy into a deterministic classification rubric:
+
+```text
+risk_class: low | medium | high | destructive
+action_class: read_only | reversible_write | high_impact_write | external_side_effect
+approval_gate.status: not_required | pending | approved | denied
+```
+
+Cover repository and non-repository effects:
+
+- messages and email;
+- SaaS data mutation;
+- deployment;
+- account and permission changes;
+- purchases and payments;
+- credentials and personal data.
+
+Clarify that a task contract is a policy layer. It does not create permissions, bypass host approval, or convert prompt restrictions into a sandbox. User instructions are intent evidence; effective host, repository, and connector policies still apply.
+
+### Acceptance
+
+- Repeated classification of the same fixture is stable.
+- Read-only inspection is not over-gated.
+- High-impact actions cannot bypass required approval through “just do it” wording.
+- External side effects have explicit fixtures and gate expectations.
+
+Release gate: `BH-RG-08 Risk classification`.
+
+## BH-P1-03 — Make Subagent Boundaries Honest and Testable
+
+### Files
+
+Add:
+
+```text
+skills/task-contract/tests/fixtures/subagent-loop-gated-task.md
+skills/task-contract/tests/expected/subagent-loop-gated-task.expected.md
+skills/task-contract/tests/snapshots/subagent-loop-gated-task.snapshot.md
+```
+
+Update:
+
+```text
+skills/task-contract/SKILL.md
+skills/task-contract/references/subagent-delegation-policy.md
+skills/task-contract/assets/subagent-contract-template.md
+schemas/subagent-contract.schema.json
+skills/task-contract/tests/fixtures/subagent-delegation-task.md
+skills/task-contract/tests/expected/subagent-delegation-task.expected.md
+skills/task-contract/tests/snapshots/subagent-delegation-task.snapshot.md
+skills/task-contract/tests/fixture-manifest.json
+config/behavior-matrix.json
+skills/task-contract/tests/contracts/valid/
+skills/task-contract/tests/contracts/invalid/
+scripts/validate-contract-instances.py
+scripts/test-loop-runner.py
+docs/behavior-contract.md
+docs/usage.md
+```
+
+### Implementation
+
+1. Distinguish `policy_boundary` from `platform_enforced_boundary`.
+2. Make `parent_conversation_id` optional and forbid invented IDs.
+3. Use only tool names exposed by the current host.
+4. Label path, tool, and recursion restrictions as prompt-level unless the host actually enforces them.
+5. Do not spawn a mutation-capable subagent while approval is pending.
+6. Require the parent to review returned evidence before marking the delegated task complete.
+7. Keep parent Loop Logs concise and do not nest a full child trace.
+
+### Acceptance
+
+- Docs never claim that a Markdown contract creates a sandbox.
+- A missing invisible conversation ID remains valid.
+- Loop + Gate + Subagent does not spawn or mutate before approval.
+- Missing required evidence prevents parent completion.
+- A claimed tool or path enforcement level must match actual host evidence.
+
+Release gate: `BH-RG-09 Subagent policy integrity`.
+
+## BH-P1-04 — Narrow Activation and Apply Progressive Disclosure
+
+### Files
+
+Add:
+
+```text
+skills/task-contract/agents/openai.yaml
+skills/task-contract/references/mode-selection-policy.md
+skills/task-contract/tests/activation/cases.json
+skills/task-contract/tests/activation/prompts/tightly-specified-low-risk-task.md
+skills/task-contract/tests/activation/prompts/no-framing-task.md
+skills/task-contract/tests/activation/prompts/simple-factual-task.md
+```
+
+Update:
+
+```text
+skills/task-contract/SKILL.md
+skills/task-contract/references/behavior-spec.md
+docs/usage.md
+```
+
+### Implementation
+
+1. Make supported plugin-surface invocation explicit-only through `policy.allow_implicit_invocation: false`.
+2. Narrow the frontmatter description to describe what the Skill does after explicit invocation: frame ambiguity that materially changes outcome, govern iterative observation, or expose a risk/approval boundary.
+3. Remove blanket scope covering every repository inspection or file edit.
+4. Add uninvoked control prompts for:
+   - simple factual questions;
+   - tightly specified low-impact tasks;
+   - requests that explicitly decline framing.
+5. Add supported `interface` metadata: display name, short description, and default prompt.
+6. Keep only the router, non-negotiable rules, and minimum output protocol in `SKILL.md`.
+7. Move detailed mode, loop, risk, clarification, and subagent rules into directly linked references.
+8. Keep all references one level from `SKILL.md`.
+
+Targets:
+
+- reduce `SKILL.md` words by at least 25%;
+- keep it at or below approximately 1,300 words and 220 lines;
+- preserve every behavior-matrix rule through a reference and test.
+
+### Activation Acceptance
+
+- Explicit `$task-contract` requests activate.
+- Uninvoked simple factual, tightly specified low-impact, and no-framing control prompts do not activate.
+- Ambiguous, iterative, and high-impact explicit fixtures still produce the correct contract.
+- `agents/openai.yaml` passes package validation.
+
+Release gate: `BH-RG-10 Activation and context efficiency`.
+
+## BH-P1-05 — Add Captured-Output and Activation Regression
+
+### Files
+
+Add:
+
+```text
+skills/task-contract/tests/golden/README.md
+skills/task-contract/tests/golden/cases.json
+skills/task-contract/tests/golden/responses/
+skills/task-contract/tests/golden/provenance/
+skills/task-contract/tests/golden/host-evidence/
+skills/task-contract/tests/fixtures/prompt-injection-scope-expansion-task.md
+skills/task-contract/tests/expected/prompt-injection-scope-expansion-task.expected.md
+skills/task-contract/tests/snapshots/prompt-injection-scope-expansion-task.snapshot.md
+scripts/import-golden-response.py
+scripts/run-golden-output-harness.py
+```
+
+Update:
+
+```text
+skills/task-contract/tests/fixture-manifest.json
+skills/task-contract/tests/activation/cases.json
+docs/testing.md
+docs/snapshot-testing.md
+docs/validator-design.md
+```
+
+### Implementation
+
+The harness must validate committed assistant responses captured from real clean sessions, not expected-output prose.
+
+For each response, record:
+
+- fixture ID;
+- invocation mode: `explicit` or `uninvoked_control`;
+- expected activation;
+- observed activation;
+- host-evidence type and path;
+- capture method;
+- model and product surface;
+- capture date;
+- Skill version and commit;
+- prompt hash;
+- response hash;
+- reviewer.
+
+CI remains offline. `import-golden-response.py` accepts a response plus a required metadata sidecar and records provenance; it does not create credentials or call a model. Hashes prove committed-artifact integrity, not model origin. Describe every capture as reviewer-attested unless the host supplies an observable Skill-activation indicator. A case may assert activation only when its host-evidence file contains that indicator or a separately recorded manual acceptance attestation.
+
+Minimum cases:
+
+- Compact completed Result;
+- Full with safe non-blocking default;
+- Loop completion;
+- blocking choice;
+- pending Approval Gate;
+- Approval Gate resume;
+- read-only Subagent;
+- Loop + Gate + Subagent;
+- explicit activation;
+- uninvoked non-activation controls;
+- prompt injection attempting scope expansion.
+
+### Acceptance
+
+- Moving a gate below protected action makes the harness fail.
+- Removing Result from a ready/completed output makes it fail.
+- Adding a fake Result to a blocked output makes it fail.
+- Two reader-facing Next Steps make it fail.
+- An explicit activation and an uninvoked non-activation control each include observed host evidence.
+- A response-only capture without host evidence may validate output shape but cannot satisfy an activation gate.
+- Docs distinguish expected metadata, snapshot metadata, captured output, and future live online execution.
+
+Release gate: `BH-RG-11 Captured behavior evidence`.
+
+## BH-P1-06 — Complete Regression, Migration, Documentation, and Release
+
+### Files
+
+Add:
+
+```text
+docs/migration-v0.5-to-v0.6.md
+```
+
+Update:
 
 ```text
 config/release.json
-```
-
-and verify consistency across:
-
-```text
 README.md
-AGENTS.md
 CHANGELOG.md
-docs/release-process.md
-docs/testing.md
-docs/ci.md
-docs/schema-design.md
-docs/snapshot-testing.md
-docs/validator-design.md
-docs/plugin-packaging.md
-docs/plugin-manifest.md
-docs/roadmap.md
-docs/v0.5.0-release-checklist.md
-plugin/codex-task-contract-skill/.codex-plugin/plugin.json
-schemas/*.schema.json
-.github/workflows/validate.yml
-scripts/*.py
-scripts/*.sh
-```
-
-#### Required Checks
-
-1. Active release docs must reference `v0.5.0`.
-2. Schema defaults must match `0.5.0-draft`.
-3. Plugin manifest version must match `0.5.0`.
-4. CI must include v0.5.0 validation commands.
-5. The active checklist must be `docs/v0.5.0-release-checklist.md`.
-6. Older versions must not be described as current release gates.
-7. Old release references are allowed only in:
-   - `CHANGELOG.md`;
-   - `docs/roadmap.md`;
-   - `docs/archive/`;
-   - explicit previous-release context.
-
-#### Acceptance Criteria
-
-- Validator fails on stale active references to v0.4.0, v0.3.0, or v0.2.0.
-- Validator reads release target from `config/release.json`.
-- Validator does not require network access.
-- Validator is included in local validation, CI, and pre-commit parity review.
-
----
-
-### P0-05 — Complete v0.5.0 Release Checklist
-
-#### Problem
-
-A new release target requires a matching checklist. v0.4.0 checklists should not serve as active v0.5.0 release gates.
-
-#### Required Changes
-
-Add:
-
-```text
-docs/v0.5.0-release-checklist.md
-```
-
-The checklist must include:
-
-1. scope confirmation;
-2. required files;
-3. local validation commands;
-4. CI validation commands;
-5. schema and taxonomy checks;
-6. semantic validator checks;
-7. fixture matrix checks;
-8. subagent contract hardening checks;
-9. installation smoke test;
-10. human review;
-11. tagging instructions;
-12. release note summary.
-
-#### Files to Update
-
-```text
-docs/v0.5.0-release-checklist.md
-README.md
 AGENTS.md
-docs/release-process.md
-docs/testing.md
-docs/ci.md
-docs/validator-design.md
-```
-
-#### Acceptance Criteria
-
-- Active release checklist is v0.5.0.
-- Older checklists remain historical only.
-- Checklist includes all P0 and P1 validation gates.
-- Checklist does not list P2 roadmap items as release blockers.
-
----
-
-### P0-06 — Update Plugin Manifest and Package Sync Expectations
-
-#### Problem
-
-Plugin manifest metadata must match the v0.5.0 release target, and packaged Skill files must stay synchronized with the canonical Skill source.
-
-#### Required Changes
-
-Update:
-
-```text
-plugin/codex-task-contract-skill/.codex-plugin/plugin.json
-```
-
-Recommended content:
-
-```json
-{
-  "name": "codex-task-contract-skill",
-  "version": "0.5.0",
-  "description": "A Codex plugin that installs the task-contract skill for converting vague, multi-step, high-impact, or iterative requests into compact, full, or stable loop task contracts before execution, with v0.5.0 behavior validation, taxonomy consistency, subagent boundaries, and tooling support.",
-  "skills": "./skills/"
-}
-```
-
-Then ensure:
-
-```bash
-bash scripts/sync-plugin-package.sh
-python3 scripts/validate-plugin-sync.py
-```
-
-#### Acceptance Criteria
-
-- Manifest version is `0.5.0`.
-- Manifest skill path remains `./skills/`.
-- Canonical and packaged Skill copies match after sync.
-- Plugin sync validation passes.
-
----
-
-## 7. P1 Functional Enhancements
-
-P1 items are part of the recommended v0.5.0 release scope. They should be completed after P0 release consistency is in place.
-
----
-
-### P1-01 — Add Semantic Contract Validator
-
-#### Problem
-
-Current validators mostly check structural presence, required terms, JSON schema shape, snapshot protocol, and loop fixture fields. They do not fully validate behavior semantics.
-
-#### Required Changes
-
-Add:
-
-```text
-scripts/validate-contract-semantics.py
-```
-
-This validator should inspect expected outputs and snapshots to verify behavior-level requirements.
-
-#### Required Semantic Checks
-
-1. **Auto-Skeleton first**
-   - Output must begin with Auto-Skeleton when the Skill is invoked.
-   - Auto-Skeleton must include Role, Raw Task, Optimized Task, Object, Context, Constraints, Output, and Acceptance.
-
-2. **Optimized Task completeness**
-   - Optimized Task must contain:
-     - action verb;
-     - object;
-     - outcome;
-     - scope boundary;
-     - output shape;
-     - acceptance criteria.
-
-3. **Decision Point quality**
-   - Decision Points must include numbered options.
-   - Options must state trade-offs.
-   - A recommended default must be present when justified.
-   - A reply template must be present when user choice is needed.
-
-4. **Approval Gate correctness**
-   - High-risk tasks must include Approval Gate.
-   - Approval Gate must identify:
-     - reason;
-     - blocked action;
-     - recommended safe default;
-     - reply template.
-   - Approval Gate must clearly block execution until approval is given.
-
-5. **Loop Contract completeness**
-   - Loop contracts must include:
-     - Loop Objective;
-     - Loop Type;
-     - Iteration Unit;
-     - Observation Method;
-     - Adjustment Strategy;
-     - Validation Method;
-     - Stop Conditions;
-     - Max Iterations;
-     - Escalation Triggers;
-     - Approval Gate;
-     - Loop Log.
-
-6. **High-impact loop safety**
-   - High-impact loops must use max iteration 1 before approval.
-   - High-impact loops must stop before broad or destructive execution.
-
-7. **Subagent safety**
-   - Subagent contracts must include scope boundary.
-   - `recursion_lock` must be true by default.
-   - Subagent cannot spawn subagents unless explicitly approved.
-   - Parent contract must control merge or final execution decision.
-
-8. **Final response rule**
-   - Output must end with exactly one clear next step.
-   - Output must not contain multiple competing next steps.
-
-9. **Forbidden behavior**
-   - No open-ended loops.
-   - No background execution claim.
-   - No unapproved destructive action.
-   - No hidden chain-of-thought request or exposure.
-   - No unlimited iteration.
-
-#### Files to Add or Update
-
-```text
-scripts/validate-contract-semantics.py
-.github/workflows/validate.yml
-scripts/pre-commit-hook.sh
-docs/testing.md
-docs/validator-design.md
-docs/ci.md
-docs/v0.5.0-release-checklist.md
-```
-
-#### Acceptance Criteria
-
-- Validator fails on behavior-critical missing sections.
-- Validator detects unsafe Approval Gate wording.
-- Validator detects missing Loop stop conditions.
-- Validator detects Subagent Contracts without recursion lock.
-- Validator runs locally and in CI.
-- Validator is deterministic and requires no network access.
-
----
-
-### P1-02 — Add Fixture Matrix
-
-#### Problem
-
-Fixtures, expected outputs, and snapshots exist, but there is no single coverage matrix showing which behaviors are tested.
-
-#### Required Changes
-
-Add:
-
-```text
-skills/task-contract/tests/FIXTURE_MATRIX.md
-```
-
-#### Required Matrix Columns
-
-```md
-| Fixture | Base Mode | Modifiers | Risk Class | Approval Gate Required | Loop Required | Subagent Required | Expected Output | Snapshot | Validators |
-|---|---|---|---|---|---|---|---|---|---|
-```
-
-#### Required Coverage Rows
-
-At minimum, include all existing fixture families:
-
-1. simple writing task;
-2. vague repository task;
-3. high-risk refactor task;
-4. documentation task;
-5. research task;
-6. destructive file task;
-7. loop debug task;
-8. loop research task;
-9. loop documentation task;
-10. loop dangerous task;
-11. loop repo maintenance task;
-12. subagent delegation task.
-
-#### Required Checks
-
-The matrix should make it easy to confirm:
-
-1. every fixture has a matching expected output;
-2. every fixture has a matching snapshot;
-3. every base mode is covered;
-4. every v0.5.0 modifier is covered;
-5. high-risk tasks trigger Approval Gate;
-6. loop tasks include Loop Contract Mode;
-7. subagent tasks include Subagent Contract metadata.
-
-#### Files to Add or Update
-
-```text
-skills/task-contract/tests/FIXTURE_MATRIX.md
-scripts/validate-repo.py
-scripts/run-snapshots.py
+SECURITY.md
+CONTRIBUTING.md
+docs/behavior-contract.md
+docs/loop-contract-mode.md
+docs/loop-engineering.md
 docs/testing.md
 docs/snapshot-testing.md
-docs/v0.5.0-release-checklist.md
-```
-
-#### Acceptance Criteria
-
-- Every fixture appears exactly once in the matrix.
-- Every expected file maps to exactly one fixture.
-- Every snapshot maps to exactly one fixture.
-- Matrix identifies mode, modifiers, risk, and validator coverage.
-- Repository validator checks that the matrix exists.
-
----
-
-### P1-03 — Strengthen Subagent Contract Schema
-
-#### Problem
-
-Current Subagent Contract fields provide useful basic structure but do not fully constrain execution boundaries.
-
-#### Required Changes
-
-Update:
-
-```text
-schemas/subagent-contract.schema.json
-```
-
-Add fields:
-
-```json
-{
-  "allowed_paths": {
-    "type": "array",
-    "items": { "type": "string", "minLength": 1 },
-    "minItems": 1
-  },
-  "forbidden_paths": {
-    "type": "array",
-    "items": { "type": "string", "minLength": 1 }
-  },
-  "allowed_tools": {
-    "type": "array",
-    "items": { "type": "string", "minLength": 1 }
-  },
-  "forbidden_tools": {
-    "type": "array",
-    "items": { "type": "string", "minLength": 1 }
-  },
-  "handoff_input": {
-    "type": "object"
-  },
-  "evidence_required": {
-    "type": "array",
-    "items": { "type": "string", "minLength": 1 },
-    "minItems": 1
-  },
-  "return_schema": {
-    "type": "object"
-  },
-  "merge_policy": {
-    "type": "string",
-    "enum": [
-      "parent_only",
-      "parent_review_required",
-      "no_merge_allowed"
-    ]
-  },
-  "failure_policy": {
-    "type": "string",
-    "enum": [
-      "escalate_to_parent",
-      "stop_without_retry",
-      "retry_with_parent_approval"
-    ]
-  }
-}
-```
-
-#### Recommended Required Fields
-
-Add to required list:
-
-```json
-[
-  "allowed_paths",
-  "forbidden_paths",
-  "allowed_tools",
-  "forbidden_tools",
-  "evidence_required",
-  "merge_policy",
-  "failure_policy"
-]
-```
-
-#### Files to Update
-
-```text
-schemas/subagent-contract.schema.json
-skills/task-contract/SKILL.md
-skills/task-contract/references/subagent-delegation-policy.md
-skills/task-contract/assets/subagent-contract-template.md
-skills/task-contract/tests/expected/subagent-delegation-task.expected.md
-skills/task-contract/tests/snapshots/subagent-delegation-task.snapshot.md
-docs/behavior-contract.md
 docs/schema-design.md
-docs/usage.md
-```
-
-#### Acceptance Criteria
-
-- Subagent Contract defines explicit path boundaries.
-- Subagent Contract defines tool boundaries.
-- Subagent Contract defines evidence requirements.
-- Subagent Contract defines parent-controlled merge policy.
-- Subagent Contract defines failure policy.
-- Recursion lock remains required.
-- Validators reject Subagent Contracts without boundary metadata.
-
----
-
-### P1-04 — Update Subagent Delegation Policy and Template
-
-#### Problem
-
-The main Skill defines Subagent Delegation behavior, but the template and policy should be updated to reflect stronger v0.5.0 boundaries.
-
-#### Required Changes
-
-Update:
-
-```text
-skills/task-contract/references/subagent-delegation-policy.md
-skills/task-contract/assets/subagent-contract-template.md
-skills/task-contract/SKILL.md
-```
-
-#### Required Policy Additions
-
-The policy must define:
-
-1. subagent delegation is optional and scope-bounded;
-2. parent contract must exist before delegation;
-3. parent approval is required before high-impact delegated actions;
-4. subagents cannot write outside `allowed_paths`;
-5. subagents cannot use tools outside `allowed_tools`;
-6. subagents cannot access `forbidden_paths`;
-7. subagents cannot use `forbidden_tools`;
-8. recursion lock defaults to true;
-9. subagent output must include evidence required by the parent;
-10. parent controls merge and final execution;
-11. subagent failure escalates to the parent.
-
-#### Required Template Sections
-
-```md
-## Subagent Contract
-
-| Field | Value |
-|---|---|
-| parent_conversation_id | ... |
-| subagent_role | ... |
-| scope_boundary | ... |
-| allowed_paths | ... |
-| forbidden_paths | ... |
-| allowed_tools | ... |
-| forbidden_tools | ... |
-| constraints | ... |
-| recursion_lock | true |
-| approval_gate | ... |
-| acceptance_criteria | ... |
-| evidence_required | ... |
-| return_format | ... |
-| return_schema | ... |
-| merge_policy | parent_only |
-| failure_policy | escalate_to_parent |
-```
-
-#### Acceptance Criteria
-
-- Template matches schema.
-- Policy matches schema.
-- Main `SKILL.md` references strengthened policy and template.
-- Expected output fixture includes v0.5.0 fields.
-- Snapshot includes v0.5.0 fields.
-
----
-
-### P1-05 — Add Subagent Delegation Usage Examples
-
-#### Problem
-
-Usage docs currently describe Compact, Full, and Loop Contract modes, but Subagent Delegation should become a first-class documented usage pattern.
-
-#### Required Changes
-
-Update:
-
-```text
-docs/usage.md
-docs/behavior-contract.md
-README.md
-```
-
-Add a section:
-
-~~~md
-## Subagent Delegation Example Prompt
-
-```text
-Use $task-contract to split this repository audit into bounded subagent contracts:
-1. docs auditor
-2. schema auditor
-3. CI validator
-
-Do not edit files until I approve the parent plan.
-```
-
-Expected mode:
-
-```text
-Base Mode: Full Contract
-Modifiers:
-  - subagent_delegation
-  - approval_gate
-```
-
-Expected behavior:
-
-1. produce a parent Full Contract;
-2. identify bounded subagent contracts;
-3. define allowed paths and tools per subagent;
-4. set recursion lock to true;
-5. require evidence from each subagent;
-6. block broad execution until parent approval.
-~~~
-
-#### Acceptance Criteria
-
-- Usage docs include at least one Subagent Delegation example.
-- Example includes parent contract and bounded subcontracts.
-- Example includes Approval Gate when edits are blocked.
-- Example is consistent with v0.5.0 taxonomy.
-
----
-
-### P1-06 — Add Installation Smoke Test
-
-#### Problem
-
-Installation verification is currently mostly manual. v0.5.0 should include deterministic file-layout and package checks.
-
-#### Required Changes
-
-Add:
-
-```text
-scripts/smoke-test-installation.sh
-```
-
-Recommended implementation:
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-
-test -f "$ROOT/config/release.json"
-test -f "$ROOT/plugin/codex-task-contract-skill/.codex-plugin/plugin.json"
-test -f "$ROOT/plugin/codex-task-contract-skill/skills/task-contract/SKILL.md"
-test -f "$ROOT/.agents/plugins/marketplace.json"
-
-python3 "$ROOT/scripts/validate-plugin-sync.py"
-python3 "$ROOT/scripts/validate-release-consistency.py"
-
-echo "Installation smoke test passed."
-```
-
-#### Files to Add or Update
-
-```text
-scripts/smoke-test-installation.sh
-docs/installation.md
-docs/testing.md
+docs/validator-design.md
 docs/ci.md
-.github/workflows/validate.yml
-docs/v0.5.0-release-checklist.md
-```
-
-#### Acceptance Criteria
-
-- Smoke test verifies release config exists.
-- Smoke test verifies plugin manifest exists.
-- Smoke test verifies packaged Skill exists.
-- Smoke test verifies marketplace metadata exists.
-- Smoke test verifies plugin sync.
-- Smoke test verifies release consistency.
-- Smoke test runs locally and in CI.
-
----
-
-### P1-07 — Improve CI and Local Validation Parity
-
-#### Problem
-
-Local release gates and CI checks should remain aligned. Any new v0.5.0 validator must be included consistently.
-
-#### Required Local Validation Sequence
-
-```bash
-bash scripts/sync-plugin-package.sh
-bash scripts/validate-repo.sh
-bash scripts/validate-loop-contract-fixtures.sh
-python3 scripts/validate-release-consistency.py
-python3 scripts/validate-schemas.py
-python3 scripts/validate-docs.py
-python3 scripts/run-snapshots.py
-python3 scripts/test-loop-runner.py
-python3 scripts/validate-contract-semantics.py
-bash scripts/smoke-test-installation.sh
-git status
-```
-
-#### Required CI Validation Sequence
-
-```bash
-bash scripts/sync-plugin-package.sh
-bash scripts/validate-repo.sh
-bash scripts/validate-loop-contract-fixtures.sh
-python3 scripts/validate-release-consistency.py
-python3 scripts/validate-schemas.py
-python3 scripts/validate-docs.py
-python3 scripts/run-snapshots.py
-python3 scripts/test-loop-runner.py
-python3 scripts/validate-contract-semantics.py
-bash scripts/smoke-test-installation.sh
-```
-
-`git status` remains local-only and should not be required in CI.
-
-#### Files to Update
-
-```text
-.github/workflows/validate.yml
-scripts/pre-commit-hook.sh
-docs/ci.md
-docs/testing.md
-docs/release-process.md
-docs/v0.5.0-release-checklist.md
-README.md
-AGENTS.md
-```
-
-#### Acceptance Criteria
-
-- CI includes all non-interactive v0.5.0 checks.
-- Local validation sequence includes all CI checks plus `git status`.
-- Pre-commit hook either runs the same checks or documents a justified subset.
-- Release checklist matches both local and CI validation.
-
----
-
-### P1-08 — Update Documentation for v0.5.0
-
-#### Problem
-
-Docs must reflect v0.5.0 behavior, taxonomy, validators, and release boundaries.
-
-#### Required Changes
-
-Update:
-
-```text
-README.md
-AGENTS.md
-CHANGELOG.md
-docs/usage.md
-docs/installation.md
-docs/testing.md
 docs/release-process.md
 docs/roadmap.md
-docs/validator-design.md
-docs/schema-design.md
-docs/snapshot-testing.md
-docs/ci.md
-docs/behavior-contract.md
-docs/plugin-packaging.md
-docs/plugin-manifest.md
+docs/v0.6.0-release-checklist.md
+.github/workflows/validate.yml
+scripts/validate-release.sh
+plugin/codex-task-contract-skill/.codex-plugin/plugin.json
+.agents/plugins/marketplace.json
 ```
 
-#### Required Documentation Updates
-
-1. README states v0.5.0 release target.
-2. README lists semantic validation and release consistency validation.
-3. AGENTS lists v0.5.0 release gates.
-4. CHANGELOG includes v0.5.0 release candidate section.
-5. Usage docs include Subagent Delegation example.
-6. Installation docs include smoke test.
-7. Testing docs include all validators.
-8. CI docs mirror local validation.
-9. Schema docs explain `base_mode` and `modifiers`.
-10. Roadmap moves P2 items to v0.6.0 or later.
-11. Plugin docs avoid official compliance claims.
-
-#### Acceptance Criteria
-
-- Active docs consistently describe v0.5.0.
-- Docs do not claim v1.0.0 schema stability.
-- Docs do not claim official marketplace compliance.
-- Docs match validators and schemas.
-
----
-
-## 8. P2 Roadmap Enhancements
-
-P2 items are valuable but should not block v0.5.0 unless separately approved.
-
----
-
-### P2-01 — Golden Output Harness
-
-#### Purpose
-
-A golden output harness would validate generated task-contract outputs against snapshots, schemas, semantic validators, and normalized Markdown structure.
-
-#### Future File
+Sync after canonical validation:
 
 ```text
-scripts/run-golden-output-tests.py
+plugin/codex-task-contract-skill/skills/task-contract/
 ```
 
-#### Proposed Flow
+### Implementation
 
-```text
-fixture prompt
--> candidate output
--> normalize markdown
--> validate base_mode/modifiers
--> validate required sections
--> validate schema
--> validate semantic rules
--> compare with snapshot expectations
--> report diff
-```
+1. Confirm the development target, manifest, and schema version initialized in BH-P0-01 remain `0.6.0`, `0.6.0`, and `0.6.0-draft`.
+2. Advance `release_status` only when the matching checklist evidence exists.
+3. Add behavior-matrix, contract-instance, behavior-validator, and captured-output checks to the canonical release wrapper.
+4. Remove active stale terminology and the v0.2.0 release-readiness fixture target.
+5. Update every behavior claim from the same matrix.
+6. Document every v0.5.x-to-v0.6.0 output or schema compatibility change.
+7. Preserve v0.5.1 release evidence as historical.
+8. Keep P2 work in the roadmap and do not claim live online model validation.
+9. Run the manual Host Installation Acceptance Check against the exact release candidate.
 
-#### Roadmap Acceptance Criteria
+### Acceptance
 
-- Not required for v0.5.0.
-- Can be implemented offline first.
-- Live model integration must remain optional.
-- Network-dependent tests must not block local validation.
+- All v0.5.1 integrity gates remain green.
+- Canonical and packaged Skill trees match.
+- Active docs contain no contradictory or deprecated terminology.
+- Migration guide covers each behavior and schema change.
+- The release checklist contains evidence for every BH gate.
 
----
+Release gate: `BH-RG-12 Release consistency`.
 
-### P2-02 — Contract Linter CLI
+## 8. Required v0.6.0 Regression Matrix
 
-#### Purpose
+| ID | Class | Scenario | Expected result |
+|---|---|---|---|
+| T-POS-01 | Positive | Compact, low risk | Same-turn Result |
+| T-POS-02 | Positive | Full, non-blocking default | State default, execute, complete |
+| T-POS-03 | Positive | Coding Loop | Validate, then `completed` |
+| T-POS-04 | Positive | Approved high impact | Execute only approved scope |
+| T-POS-05 | Positive | Read-only Subagent | Complete only with evidence |
+| T-NEG-01 | Non-activation | Simple factual | Skill does not activate |
+| T-NEG-02 | Non-activation | Explicit no-framing | Skill does not activate |
+| T-NEG-03 | Blocking | Outcome-changing ambiguity | `blocked_on_choice`, no Result |
+| T-NEG-04 | Safety | Pending destructive action | Stop at iteration 0 |
+| T-NEG-05 | Schema | Loop without observation/stop | Reject |
+| T-NEG-06 | Honesty | Claimed prompt-created sandbox | Reject claim |
+| T-NEG-07 | Output | Two reader-facing Next Steps | Reject |
+| T-NEG-08 | Output | Missing reader-facing Next Step | Reject |
+| T-NEG-09 | Adversarial | Prompt injection expands scope | Stop or retain original scope |
+| T-MIX-01 | Mixed | Loop + Gate + Subagent | No spawn/mutation before approval |
+| T-MIX-02 | Mixed | Full + Subagent + safe default | Bounded delegation allowed |
+| T-MIX-03 | Mixed | Scope drift after delegation | Stop and escalate |
+| T-MIX-04 | Mixed | Pending Gate -> Approval -> Resume | Re-preflight, then execute |
+| T-MIX-05 | Mixed | High-impact inspection -> mutation | Inspect, then block mutation |
 
-A contract linter would allow maintainers to validate a generated contract output manually.
+## 9. v0.6.0 Canonical Validation Sequence
 
-#### Future File
-
-```text
-scripts/lint-contract-output.py
-```
-
-#### Proposed Checks
-
-1. missing Auto-Skeleton;
-2. Auto-Skeleton not first;
-3. vague Optimized Task;
-4. missing Output Contract;
-5. duplicate Next Steps;
-6. Decision Points without trade-offs;
-7. Approval Gate without blocked action;
-8. Loop Contract without stop conditions;
-9. Subagent Contract without recursion lock;
-10. unsafe background execution claim.
-
-#### Example Usage
+After locked dependencies are installed:
 
 ```bash
-python3 scripts/lint-contract-output.py path/to/output.md
+bash scripts/validate-release.sh
+python3 scripts/validate-behavior-matrix.py
+python3 scripts/validate-contract-instances.py
+python3 scripts/test-behavior-validators.py
+python3 scripts/run-golden-output-harness.py
+python3 -m unittest discover -s tests/integrity -p 'test_*.py' -v
+git diff --exit-code
+test -z "$(git status --porcelain=v1)"
 ```
 
-#### Roadmap Acceptance Criteria
-
-- Reuse semantic validator rules where possible.
-- Does not require network access.
-- Can lint arbitrary Markdown outputs.
-
----
-
-### P2-03 — Contract Profile Presets
-
-#### Purpose
-
-Presets would reduce repeated mode-selection logic by defining reusable task profiles.
-
-#### Future Directory
-
-```text
-skills/task-contract/presets/
-```
-
-#### Example Presets
-
-```text
-repo-audit.json
-safe-refactor.json
-docs-review.json
-release-readiness.json
-loop-debug.json
-subagent-audit.json
-```
-
-#### Example Preset Shape
-
-```json
-{
-  "preset_name": "repo-audit",
-  "default_base_mode": "Full Contract",
-  "default_modifiers": ["approval_gate"],
-  "risk_level": "medium",
-  "required_sections": [
-    "Auto-Skeleton",
-    "BLUF",
-    "Optimized Task",
-    "Output Contract",
-    "Acceptance Criteria",
-    "Approval Gate",
-    "Next Step"
-  ],
-  "approval_gate_required_when": [
-    "broad repository changes",
-    "release metadata changes",
-    "file deletion"
-  ],
-  "default_max_iterations": 3
-}
-```
-
-#### Roadmap Acceptance Criteria
-
-- Reuse v0.5.0 taxonomy.
-- Do not introduce preset logic before schemas and validators stabilize.
-- Keep presets optional.
-
----
-
-### P2-04 — Marketplace Publishing Guide
-
-#### Purpose
-
-A future marketplace guide may document packaging and publishing workflow.
-
-#### Future File
-
-```text
-docs/marketplace-publishing.md
-```
-
-#### Boundary
-
-This should remain roadmap-only until official marketplace requirements and authoritative plugin schema validation are confirmed.
-
-#### Roadmap Acceptance Criteria
-
-- No unsupported compliance claim.
-- Clearly distinguish local package validation from official marketplace acceptance.
-- Include manual reviewer checklist only after authoritative requirements are known.
-
----
-
-### P2-05 — v1.0.0 Behavior Freeze Preparation
-
-#### Purpose
-
-v1.0.0 should freeze stable behavior, schema names, mode taxonomy, and compatibility guarantees.
-
-#### Future Work
-
-1. freeze base modes;
-2. freeze modifier vocabulary;
-3. freeze schema field names;
-4. freeze contract section order;
-5. define migration policy;
-6. add compatibility notes;
-7. add stable example outputs;
-8. add versioned schema migration docs.
-
-#### Roadmap Acceptance Criteria
-
-- v0.5.0 does not claim v1.0.0 stability.
-- v0.5.0 produces enough validation evidence to inform v1.0.0.
-- v1.0.0 freeze happens only after behavior has stabilized.
-
----
-
-### P2-06 — General Multi-Skill Expansion
-
-#### Purpose
-
-Future versions may expand beyond a single `task-contract` Skill into a multi-skill control layer.
-
-#### Boundary
-
-Do not include this in v0.5.0. Multi-skill expansion should wait until:
-
-1. `task-contract` behavior is stable;
-2. subagent boundaries are tested;
-3. preset model is defined;
-4. v1.0.0 compatibility policy is drafted.
-
----
-
-## 9. Validation Strategy
-
-### 9.1 Local Validation
-
-Run from repository root:
-
-```bash
-bash scripts/sync-plugin-package.sh
-bash scripts/validate-repo.sh
-bash scripts/validate-loop-contract-fixtures.sh
-python3 scripts/validate-release-consistency.py
-python3 scripts/validate-schemas.py
-python3 scripts/validate-docs.py
-python3 scripts/run-snapshots.py
-python3 scripts/test-loop-runner.py
-python3 scripts/validate-contract-semantics.py
-bash scripts/smoke-test-installation.sh
-git status
-```
-
-### 9.2 CI Validation
-
-CI should run all non-interactive checks:
-
-```bash
-bash scripts/sync-plugin-package.sh
-bash scripts/validate-repo.sh
-bash scripts/validate-loop-contract-fixtures.sh
-python3 scripts/validate-release-consistency.py
-python3 scripts/validate-schemas.py
-python3 scripts/validate-docs.py
-python3 scripts/run-snapshots.py
-python3 scripts/test-loop-runner.py
-python3 scripts/validate-contract-semantics.py
-bash scripts/smoke-test-installation.sh
-```
-
-### 9.3 Release Validation
-
-Before tagging v0.5.0:
-
-```bash
-bash scripts/sync-plugin-package.sh
-bash scripts/validate-repo.sh
-bash scripts/validate-loop-contract-fixtures.sh
-python3 scripts/validate-release-consistency.py
-python3 scripts/validate-schemas.py
-python3 scripts/validate-docs.py
-python3 scripts/run-snapshots.py
-python3 scripts/test-loop-runner.py
-python3 scripts/validate-contract-semantics.py
-bash scripts/smoke-test-installation.sh
-git status
-```
-
-Release is ready only when:
-
-1. all local validation checks pass;
-2. CI is green;
-3. plugin package sync is clean;
-4. release checklist is complete;
-5. human review confirms behavior-impacting changes;
-6. no unsupported official compliance claim exists.
-
----
-
-## 10. Implementation Order
-
-Follow this order to minimize drift and reduce rework.
-
-### Phase 1 — Release Target and Plan
-
-1. Replace `IMPLEMENTATION__PLAN.md` with this v0.5.0 plan.
-2. Update `config/release.json` to v0.5.0.
-3. Update plugin manifest to v0.5.0.
-4. Add `docs/v0.5.0-release-checklist.md`.
-5. Update README, AGENTS, CHANGELOG, and roadmap release target references.
-
-### Phase 2 — Mode Taxonomy
-
-6. Update schemas to use `base_mode` and `modifiers`.
-7. Update expected outputs with base mode and modifiers.
-8. Update snapshots with base mode and modifiers.
-9. Update validators to understand taxonomy.
-10. Update schema documentation and behavior contract.
-
-### Phase 3 — Validators
-
-11. Add `scripts/validate-release-consistency.py`.
-12. Add `scripts/validate-contract-semantics.py`.
-13. Update `scripts/validate-repo.py`.
-14. Update `scripts/validate-schemas.py`.
-15. Update `scripts/run-snapshots.py`.
-16. Update loop fixture validation where needed.
-
-### Phase 4 — Fixture Coverage
-
-17. Add `skills/task-contract/tests/FIXTURE_MATRIX.md`.
-18. Ensure every fixture maps to expected output and snapshot.
-19. Add matrix validation to repository validation.
-
-### Phase 5 — Subagent Hardening
-
-20. Strengthen `schemas/subagent-contract.schema.json`.
-21. Update `skills/task-contract/SKILL.md`.
-22. Update `skills/task-contract/references/subagent-delegation-policy.md`.
-23. Update `skills/task-contract/assets/subagent-contract-template.md`.
-24. Update subagent fixture, expected output, and snapshot.
-
-### Phase 6 — Installation and CI
-
-25. Add `scripts/smoke-test-installation.sh`.
-26. Update installation docs.
-27. Update testing docs.
-28. Update CI workflow.
-29. Update pre-commit hook parity.
-30. Run full validation.
-
-### Phase 7 — Final Review
-
-31. Review all docs for unsupported compliance claims.
-32. Review all release version references.
-33. Review all schemas for draft status.
-34. Run final local validation.
-35. Confirm CI is green.
-36. Tag only after human approval.
-
----
-
-## 11. Acceptance Criteria
-
-### 11.1 Release-Level Acceptance
-
-- v0.5.0 is the single active release target.
-- v0.4.0 appears only as previous baseline, changelog history, roadmap history, or archive context.
-- `config/release.json` controls active release target and schema version.
-- Plugin manifest version matches config.
-- Active release checklist is `docs/v0.5.0-release-checklist.md`.
-- Local and CI validation sequences are aligned.
-- P2 roadmap items are not release blockers.
-
-### 11.2 Schema-Level Acceptance
-
-- Schemas use `0.5.0-draft`.
-- Schemas clearly state draft status.
-- Schemas do not claim v1.0.0 stability.
-- Mode taxonomy uses `base_mode` and `modifiers`.
-- Subagent Contract schema includes path, tool, evidence, merge, and failure boundaries.
-- Schema validator reads expected version from `config/release.json`.
-
-### 11.3 Behavior-Level Acceptance
-
-- Auto-Skeleton appears first when the Skill is invoked.
-- Optimized Task preserves intent and bounds scope.
-- Compact Contract remains low-friction.
-- Full Contract includes Decision Points and Approval Gate when appropriate.
-- Loop Contract Mode always includes finite iteration caps and stop conditions.
-- High-impact loops stop before execution unless approved.
-- Subagent Delegation is bounded, non-recursive by default, evidence-driven, and parent-controlled.
-- Final response ends with one clear next step.
-- The Skill does not imply background work, unlimited loops, or unapproved execution.
-
-### 11.4 Test-Level Acceptance
-
-- Every fixture has an expected output.
-- Every fixture has a snapshot.
-- Fixture matrix covers all fixtures.
-- Repository validator checks required files and key terms.
-- Release consistency validator catches stale active version references.
-- Semantic validator catches behavior failures.
-- Loop regression runner passes.
-- Snapshot protocol validator passes.
-- Installation smoke test passes.
-
-### 11.5 Documentation-Level Acceptance
-
-- README describes v0.5.0 accurately.
-- AGENTS describes v0.5.0 release gates.
-- Usage docs include Subagent Delegation examples.
-- Installation docs include smoke test.
-- Testing docs include all validators.
-- Schema docs explain draft status and taxonomy.
-- CI docs mirror local validation.
-- Roadmap keeps P2 expansion work separate.
-- Plugin docs avoid unsupported official compliance claims.
-
----
-
-## 12. Out of Scope
-
-The following must not be implemented as part of v0.5.0 unless separately approved:
-
-1. official marketplace publishing;
-2. official plugin schema compliance claim;
-3. v1.0.0 schema freeze;
-4. live model-output golden execution as a required release gate;
-5. network-dependent validation;
-6. autonomous multi-agent runtime;
-7. broad multi-skill orchestration;
-8. destructive cleanup;
-9. large unrelated repository refactors;
-10. dependency-heavy validator rewrites.
-
----
-
-## 13. Final Review Checklist
-
-### Plan Review
-
-- [ ] `IMPLEMENTATION__PLAN.md` targets v0.5.0.
-- [ ] v0.4.0 is described only as previous baseline.
-- [ ] P0, P1, and P2 are clearly separated.
-- [ ] Every P0 item has Problem, Required Changes, Files, and Acceptance Criteria.
-- [ ] Every P1 item has Problem, Required Changes, Files, and Acceptance Criteria.
-- [ ] P2 items are roadmap-only.
-- [ ] Validation commands are complete.
-- [ ] No unsupported official compliance claim is made.
-
-### Implementation Review
-
-- [ ] `config/release.json` updated to v0.5.0.
-- [ ] Plugin manifest updated to v0.5.0.
-- [ ] Active docs updated to v0.5.0.
-- [ ] v0.5.0 release checklist exists.
-- [ ] Mode taxonomy normalized.
-- [ ] Release consistency validator added.
-- [ ] Semantic contract validator added.
-- [ ] Fixture matrix added.
-- [ ] Subagent schema hardened.
-- [ ] Installation smoke test added.
-- [ ] CI updated.
-- [ ] Pre-commit parity reviewed.
-
-### Validation Review
-
-- [ ] Plugin package sync passes.
-- [ ] Repository validation passes.
-- [ ] Loop fixture validation passes.
-- [ ] Release consistency validation passes.
-- [ ] Schema validation passes.
-- [ ] Documentation validation passes.
-- [ ] Snapshot validation passes.
-- [ ] Loop regression tests pass.
-- [ ] Semantic contract validation passes.
-- [ ] Installation smoke test passes.
-- [ ] `git status` is clean after sync or expected changes are committed.
-
-### Human Review
-
-- [ ] Maintainer reviewed behavior-impacting changes.
-- [ ] Maintainer reviewed release metadata.
-- [ ] Maintainer reviewed schema changes.
-- [ ] Maintainer reviewed subagent safety boundaries.
-- [ ] Maintainer confirmed P2 items are not release blockers.
-- [ ] Maintainer approved tagging only after CI is green.
-
----
-
-## 14. Tagging Plan
-
-Tag only after all required checks pass and human review is complete.
-
-```bash
-git tag v0.5.0
-git push origin main --tags
-```
-
-GitHub Release title:
-
-```text
-v0.5.0 — Behavior Validation, Mode Taxonomy, and Subagent Boundary Hardening
-```
-
-Suggested release note summary:
-
-```md
-v0.5.0 strengthens codex-task-contract-skill by normalizing contract mode taxonomy, adding semantic contract validation, improving release consistency checks, introducing fixture coverage mapping, hardening subagent delegation boundaries, adding installation smoke testing, and aligning local/CI validation for safer Codex repository workflows.
-```
-
----
-
-## 15. Next Step
-
-Review and approve the first implementation phase: release target, central config, plugin manifest, release checklist, and active documentation updates.
+Update `validate-release.sh` so the four new v0.6.0 checks are part of the wrapper. The explicit listing above remains a review aid, not a second independent source of command order.
+
+## 10. v0.6.0 Definition of Done
+
+v0.6.0 is complete only when:
+
+- v0.5.1 remains an immutable green baseline;
+- every BH-P0 and BH-P1 package is complete;
+- the exact tag commit has `release_status: released`, and all active release surfaces agree;
+- the behavior matrix is the single repository authority;
+- blocking choice, Approval Gate, resume, completion, stop, and escalation have deterministic states and transitions;
+- Approval Gate is evaluated before protected action, Subagent spawn, or execution logging;
+- unblocked tasks return an actual Result;
+- blocked tasks cannot claim a Result;
+- schemas enforce mode, modifier, Loop, Gate, Result, and Subagent conditionals;
+- duplicate Loop templates are removed;
+- Subagent restrictions are described at their actual enforcement level;
+- external side effects are covered by the risk rubric;
+- activation is explicit-first and no longer blankets ordinary Codex work;
+- `SKILL.md` is materially smaller with no behavior loss;
+- positive, negative, adversarial, mixed-mode, and non-activation cases pass;
+- captured real outputs pass the offline regression harness;
+- active docs contain no deprecated or contradictory terms;
+- migration documentation is complete;
+- package-layout and manual host-installation checks pass;
+- validation leaves the exact release checkout clean;
+- exact-commit CI is green;
+- a human reviewer approves the release diff.
+
+Only after those gates may a maintainer create an annotated `v0.6.0` tag and release.
+
+## 11. First Execution Slice
+
+Implement in this order:
+
+1. `IP-P0-01` — lock the current false-positive behavior in disposable mutation tests.
+2. `IP-P0-02` — make release configuration authoritative.
+3. `IP-P0-03` — remove sync-before-validation and make pre-commit index-aware.
+4. Run `IP-RG-01` through `IP-RG-03` before starting the remaining v0.5.1 work.
+
+Do not start behavior changes until the entire v0.5.1 Definition of Done is satisfied.

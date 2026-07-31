@@ -57,5 +57,6 @@ failure_policy: escalate_to_parent
 ## Parent Loop Log Sync
 
 Log this delegation in the parent conversation's Loop Log under a single iteration:
+
 - Action: `Spawn subagent [role] for [task]`
 - Observation: `Subagent completed with status [status] and evidence [evidence]`

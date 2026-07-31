@@ -23,7 +23,7 @@
     },
     "plugin_version": {
       "type": "string",
-      "pattern": "^0\\.5\\.0(-[A-Za-z0-9.-]+)?$"
+      "pattern": "^0\\.5\\.1(-[A-Za-z0-9.-]+)?$"
     },
     "skills_path": {
       "type": "string",

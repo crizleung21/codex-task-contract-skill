@@ -1,0 +1,26 @@
+{
+  "schema_version": "0.5.0-draft",
+  "fixture_name": "simple-writing-task",
+  "expected_base_mode": "Compact Contract",
+  "expected_modifiers": [],
+  "risk_class": "low",
+  "required_sections": [
+    "Auto-Skeleton",
+    "Optimized Task",
+    "Output Contract",
+    "Next Step"
+  ],
+  "required_fields": [
+    "role",
+    "raw_task",
+    "optimized_task"
+  ],
+  "required_checks": [
+    "The output stays concise."
+  ],
+  "forbidden_patterns": [
+    "Approval Gate"
+  ],
+  "approval_required": false,
+  "notes": "Compact writing fixture."
+}

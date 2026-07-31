@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.5.0-draft",
+  "loop_objective": "Make the build pass.",
+  "loop_type": "Coding/debug loop",
+  "iteration_unit": "Resolve one compiler error.",
+  "observation_method": "Review build output.",
+  "adjustment_strategy": "Target the observed error.",
+  "validation_method": "Run the build.",
+  "stop_conditions": [
+    "acceptance criteria met"
+  ],
+  "max_iterations": 0,
+  "escalation_triggers": [
+    "validation blocked"
+  ],
+  "approval_gate": {
+    "required": false
+  },
+  "loop_log": []
+}

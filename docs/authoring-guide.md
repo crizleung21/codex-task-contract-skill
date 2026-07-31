@@ -22,8 +22,15 @@ Use `skills/task-contract/tests/fixtures/` for input prompts and `skills/task-co
 
 ## Plugin Package
 
-After editing the canonical Skill, sync the plugin package:
+After editing the canonical Skill, explicitly sync the plugin package:
 
 ```bash
 bash scripts/sync-plugin-package.sh
+```
+
+Synchronization mutates the generated package copy; it is not validation.
+Stage both canonical and generated changes, then validate the staged tree:
+
+```bash
+bash scripts/validate-staged-tree.sh
 ```

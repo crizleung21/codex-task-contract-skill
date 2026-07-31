@@ -11,10 +11,11 @@ Modifiers: []
 3. Optimized Task
 4. Assumptions
 5. Constraints
-6. Output Contract
-7. Execution Plan
-8. Acceptance Criteria
-9. Next Step
+6. Decision Points
+7. Output Contract
+8. Execution Plan
+9. Acceptance Criteria
+10. Next Step
 
 ## Required Checks
 

@@ -17,6 +17,7 @@ The task-contract Skill uses a structured mode taxonomy consisting of a base mod
 | Loop Contract Mode | The task needs bounded iteration through observation, adjustment, validation, and safe stopping. | Full Contract plus Loop Contract, Loop Log, Validation Method, Stop Conditions, Escalation Triggers, Approval Gate when needed. |
 
 Available modifiers:
+
 - `approval_gate`: Applied when high-impact execution must block for user confirmation.
 - `subagent_delegation`: Applied when tasks are delegated to subagents.
 
