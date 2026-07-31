@@ -1,0 +1,10 @@
+{
+  "schema_version": "0.5.0-draft",
+  "plugin_name": "codex-task-contract-skill",
+  "plugin_version": "0.5.1",
+  "skills_path": "./skills/",
+  "canonical_skill_path": "skills/task-contract/",
+  "packaged_skill_path": "plugin/codex-task-contract-skill/skills/task-contract/",
+  "manifest_path": "plugin/codex-task-contract-skill/.codex-plugin/plugin.json",
+  "local_only": true
+}

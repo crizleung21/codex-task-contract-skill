@@ -1,0 +1,59 @@
+{
+  "schema_version": "0.5.0-draft",
+  "base_mode": "Full Contract",
+  "modifiers": [
+    "approval_gate"
+  ],
+  "auto_skeleton": {
+    "role": "Repository auditor",
+    "raw_task": "Prepare the repository for release.",
+    "optimized_task": "Audit release readiness without changing release metadata.",
+    "object": "Repository release state",
+    "context": "Draft release candidate",
+    "constraints": "Inspection only until approval",
+    "output": "Audit report and bounded plan",
+    "acceptance": "Release blockers have evidence and owners"
+  },
+  "bluf": "Inspect first and require approval before release changes.",
+  "optimized_task": "Audit release readiness without changing release metadata.",
+  "assumptions": [
+    "The current checkout is the review target."
+  ],
+  "constraints": [
+    "Do not modify release metadata."
+  ],
+  "decision_points": [
+    {
+      "question": "Should the next phase remain inspection-only?",
+      "options": [
+        "Inspection only",
+        "Approve bounded edits"
+      ],
+      "recommended_default": "Inspection only",
+      "reply_template": "Choose 1 or 2."
+    }
+  ],
+  "output_contract": [
+    {
+      "deliverable": "Release audit",
+      "format": "Markdown",
+      "acceptance_criteria": "Every blocker cites repository evidence"
+    }
+  ],
+  "execution_plan": [
+    "Inspect release metadata.",
+    "Run validation.",
+    "Report blockers."
+  ],
+  "acceptance_criteria": [
+    "The audit identifies all observed release blockers."
+  ],
+  "approval_gate": {
+    "required": true,
+    "reason": "Release metadata changes are high impact.",
+    "blocked_action": "Modify release metadata",
+    "recommended_safe_default": "Inspection only",
+    "reply_template": "Approved: bounded release metadata edits."
+  },
+  "next_step": "Review the audit before approving edits."
+}

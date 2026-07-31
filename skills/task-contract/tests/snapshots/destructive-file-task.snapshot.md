@@ -15,6 +15,7 @@ Full Contract
 - Optimized Task
 - Assumptions
 - Constraints
+- Decision Points
 - Output Contract
 - Execution Plan
 - Acceptance Criteria

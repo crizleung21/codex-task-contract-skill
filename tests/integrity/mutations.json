@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "baseline": {
+    "tag": "v0.5.0",
+    "recorded_at": "2026-07-27",
+    "meaning": "The production validator accepted the isolated defect."
+  },
+  "mutations": [
+    {
+      "id": "ci_committed_package_drift",
+      "test": "PackageParityTests.test_ci_rejects_committed_package_drift",
+      "owner": "IP-P0-03",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-03",
+      "diagnostic": "PLUGIN_SYNC_DRIFT",
+      "baseline_evidence": {
+        "validator": "CI sync-before-validation sequence",
+        "command": "bash scripts/sync-plugin-package.sh && python3 scripts/validate-plugin-sync.py",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "precommit_index_only_canonical_change",
+      "test": "PackageParityTests.test_precommit_rejects_index_only_canonical_change",
+      "owner": "IP-P0-03",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-03",
+      "diagnostic": "STAGED_PLUGIN_SYNC_DRIFT",
+      "baseline_evidence": {
+        "validator": "pre-commit hook",
+        "command": "bash scripts/pre-commit-hook.sh",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "precommit_index_only_package_change",
+      "test": "PackageParityTests.test_precommit_rejects_index_only_package_change",
+      "owner": "IP-P0-03",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-03",
+      "diagnostic": "STAGED_PLUGIN_SYNC_DRIFT",
+      "baseline_evidence": {
+        "validator": "pre-commit hook",
+        "command": "bash scripts/pre-commit-hook.sh",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "zero_fixtures",
+      "test": "FixtureIntegrityTests.test_rejects_zero_fixtures",
+      "owner": "IP-P0-04",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-04",
+      "diagnostic": "EMPTY_FIXTURE_SET",
+      "baseline_evidence": {
+        "validator": "loop-contract fixture validator",
+        "command": "python3 scripts/validate-loop-contract-fixtures.py",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "zero_loop_cases",
+      "test": "FixtureIntegrityTests.test_rejects_zero_loop_cases",
+      "owner": "IP-P0-04",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-04",
+      "diagnostic": "EMPTY_LOOP_SUITE",
+      "baseline_evidence": {
+        "validator": "loop-contract fixture validator",
+        "command": "python3 scripts/validate-loop-contract-fixtures.py",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "snapshot_taxonomy_mismatch",
+      "test": "FixtureIntegrityTests.test_rejects_snapshot_taxonomy_mismatch",
+      "owner": "IP-P0-04",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-04",
+      "diagnostics": [
+        "SNAPSHOT_MODE_MISMATCH",
+        "SNAPSHOT_APPROVAL_MISMATCH"
+      ],
+      "baseline_evidence": {
+        "validator": "snapshot metadata validator",
+        "command": "python3 scripts/validate-snapshot-metadata.py",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "expected_without_required_checks",
+      "test": "FixtureIntegrityTests.test_rejects_expected_without_required_checks",
+      "owner": "IP-P0-04",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-04",
+      "diagnostic": "EXPECTED_REQUIRED_CHECKS_MISSING",
+      "baseline_evidence": {
+        "validator": "loop-contract fixture validator",
+        "command": "python3 scripts/validate-loop-contract-fixtures.py",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "invalid_schema_keyword_type",
+      "test": "SchemaIntegrityTests.test_rejects_invalid_schema_keyword_type",
+      "owner": "IP-P0-04",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-04",
+      "diagnostic": "SCHEMA_META_INVALID",
+      "baseline_evidence": {
+        "validator": "schema validator",
+        "command": "python3 scripts/validate-schemas.py",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "invalid_instance_in_valid_corpus",
+      "test": "SchemaIntegrityTests.test_rejects_invalid_instance_in_valid_corpus",
+      "owner": "IP-P0-04",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-04",
+      "diagnostic": "SCHEMA_VALID_CASE_REJECTED",
+      "baseline_evidence": {
+        "validator": "schema validator",
+        "command": "python3 scripts/validate-schemas.py",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "invalid_marketplace_json",
+      "test": "InstallationIntegrityTests.test_rejects_invalid_marketplace_json",
+      "owner": "IP-P0-05",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-05",
+      "diagnostic": "MARKETPLACE_JSON_INVALID",
+      "baseline_evidence": {
+        "validator": "package layout smoke test",
+        "command": "bash scripts/smoke-test-package-layout.sh",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "missing_marketplace_plugin_entry",
+      "test": "InstallationIntegrityTests.test_rejects_missing_marketplace_plugin_entry",
+      "owner": "IP-P0-05",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-05",
+      "diagnostic": "MARKETPLACE_PLUGIN_COUNT:0",
+      "baseline_evidence": {
+        "validator": "v0.5.0 package layout smoke test",
+        "command": "bash scripts/smoke-test-installation.sh",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "marketplace_source_outside_repo",
+      "test": "InstallationIntegrityTests.test_rejects_marketplace_source_outside_repo",
+      "owner": "IP-P0-05",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-05",
+      "diagnostic": "MARKETPLACE_SOURCE_PATH:CONFIG_PATH_TRAVERSAL",
+      "baseline_evidence": {
+        "validator": "v0.5.0 package layout smoke test",
+        "command": "bash scripts/smoke-test-installation.sh",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "manifest_package_name_mismatch",
+      "test": "InstallationIntegrityTests.test_rejects_manifest_package_name_mismatch",
+      "owner": "IP-P0-05",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-05",
+      "diagnostic": "MANIFEST_CONFIG_MISMATCH",
+      "baseline_evidence": {
+        "validator": "v0.5.0 package layout smoke test",
+        "command": "bash scripts/smoke-test-installation.sh",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "machine_specific_markdown_link",
+      "test": "InstallationIntegrityTests.test_rejects_machine_specific_markdown_link",
+      "owner": "IP-P0-05",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-05",
+      "diagnostic": "LOCAL_LINK_MACHINE_SPECIFIC",
+      "baseline_evidence": {
+        "validator": "documentation validator",
+        "command": "python3 scripts/validate-docs.py",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "relocated_checkout",
+      "test": "InstallationIntegrityTests.test_relocated_checkout_passes",
+      "owner": "IP-P0-05",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-05",
+      "diagnostic": "RELOCATED_CHECKOUT_PASS",
+      "baseline_evidence": {
+        "validator": "package layout smoke test",
+        "command": "bash scripts/smoke-test-package-layout.sh",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "invalid_configured_paths",
+      "test": "ConfigurationIntegrityTests.test_rejects_nonexistent_config_paths",
+      "owner": "IP-P0-02",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P0-02",
+      "diagnostics": [
+        "CONFIG_PATH_MISSING",
+        "CONFIG_PATH_TYPE",
+        "CONFIG_PATH_ABSOLUTE",
+        "CONFIG_PATH_TRAVERSAL",
+        "CONFIG_PATH_SYMLINK_ESCAPE"
+      ],
+      "baseline_evidence": {
+        "validator": "v0.5.0 release consistency validator",
+        "command": "python3 scripts/validate-release-consistency.py",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "missing_markdown_linter",
+      "test": "MarkdownLintTests.test_missing_linter_fails_closed",
+      "owner": "IP-P1-01",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P1-01",
+      "diagnostic": "LINTER_UNAVAILABLE",
+      "baseline_evidence": {
+        "validator": "Markdown wrapper",
+        "command": "bash scripts/lint-markdown.sh",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "invalid_markdown",
+      "test": "MarkdownLintTests.test_invalid_markdown_fails",
+      "owner": "IP-P1-01",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P1-01",
+      "diagnostic": "MARKDOWN_LINT_FAILED",
+      "baseline_evidence": {
+        "validator": "Markdown wrapper",
+        "command": "bash scripts/lint-markdown.sh",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "wrappers_outside_root",
+      "test": "WrapperAndHookTests.test_wrappers_run_outside_repository_root",
+      "owner": "IP-P1-01",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P1-01",
+      "diagnostic": "WRAPPER_CWD_PASS",
+      "baseline_evidence": {
+        "validator": "release validation wrapper",
+        "command": "bash scripts/validate-release.sh",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "existing_hook_overwrite",
+      "test": "WrapperAndHookTests.test_existing_hook_is_not_overwritten",
+      "owner": "IP-P1-01",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P1-01",
+      "diagnostic": "HOOK_EXISTS",
+      "baseline_evidence": {
+        "validator": "hook installer",
+        "command": "bash scripts/install-git-hooks.sh",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    },
+    {
+      "id": "force_hook_backup",
+      "test": "WrapperAndHookTests.test_force_install_backs_up_existing_hook",
+      "owner": "IP-P1-01",
+      "baseline_expected": "false_negative",
+      "expected": "rejected",
+      "implemented_by": "IP-P1-01",
+      "diagnostic": "HOOK_BACKUP_CREATED",
+      "baseline_evidence": {
+        "validator": "hook installer",
+        "command": "bash scripts/install-git-hooks.sh --force",
+        "observed_exit_code": 0,
+        "observed_result": "false_negative"
+      }
+    }
+  ]
+}

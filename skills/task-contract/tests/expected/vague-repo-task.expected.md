@@ -15,8 +15,7 @@ Modifiers: []
 7. Output Contract
 8. Execution Plan
 9. Acceptance Criteria
-10. Approval Gate
-11. Next Step
+10. Next Step
 
 ## Required Checks
 

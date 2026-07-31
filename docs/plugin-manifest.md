@@ -1,6 +1,7 @@
 # Plugin Manifest
 
-This document records local manifest expectations for the v0.5.0 plugin package.
+This document records repository-local manifest expectations for the active
+v0.5.1 plugin package.
 
 ## Manifest Path
 
@@ -13,9 +14,23 @@ plugin/codex-task-contract-skill/.codex-plugin/plugin.json
 | Field | Expected Value |
 |---|---|
 | `name` | `codex-task-contract-skill` |
-| `version` | `0.5.0` |
+| `version` | Active `release_target` from `config/release.json` (`0.5.1` during development) |
 | `skills` | `./skills/` |
 
-## Schema Note
+The repository marketplace entry is
+`../.agents/plugins/marketplace.json`. Its `source.path` is resolved from the
+repository marketplace root and must identify
+`plugin/codex-task-contract-skill/`.
 
-Repository validators check local invariants only. Official plugin manifest schema compliance should be verified against an authoritative source before public release claims.
+## Validation Boundary
+
+Repository validators check local manifest and marketplace invariants,
+relocation safety, and package layout:
+
+```bash
+python3 scripts/validate-installation-metadata.py
+bash scripts/smoke-test-package-layout.sh
+```
+
+These checks do not claim that a host installed the plugin and do not by
+themselves establish official public marketplace compliance.

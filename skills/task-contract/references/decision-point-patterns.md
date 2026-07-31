@@ -4,7 +4,7 @@ Use Decision Points when multiple valid interpretations exist and choosing one w
 
 ## Pattern
 
-```md
+````md
 ## Decision Point A — [Decision Name]
 
 | Option | Choice | Trade-off |
@@ -20,7 +20,8 @@ Reply template:
 ```text
 A = 2
 ```
-```
+
+````
 
 ## Rules
 

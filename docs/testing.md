@@ -1,22 +1,35 @@
 # Testing
 
-This project uses manual behavior fixtures, snapshot coverage, and lightweight text validation.
+This project uses committed fixture metadata, structural snapshots, schema
+instances, semantic checks, mutation tests, and manual host acceptance.
+
+## Locked Reference Toolchain
+
+The v0.5.1 validation locks were generated for Linux x86-64 with Python
+`3.12.13`, pip `25.3`, Node.js `22.17.1`, and npm `10.9.2`.
+`requirements-validation.lock` records the source archive and applicable wheel
+hash for each Python package. Regenerating either lockfile is a reviewed
+dependency change.
 
 ## Fixture Layout
 
 ```text
-skills/task-contract/tests/fixtures/    Input prompts
-skills/task-contract/tests/expected/    Expected output patterns
-skills/task-contract/tests/snapshots/   Snapshot protocol files
+skills/task-contract/tests/fixture-manifest.json  Machine-readable inventory
+skills/task-contract/tests/fixtures/              Input prompts
+skills/task-contract/tests/expected/              Expected output metadata
+skills/task-contract/tests/snapshots/             Snapshot protocol files
 ```
 
-## Manual Test Protocol
+`skills/task-contract/tests/FIXTURE_MATRIX.md` is generated from the manifest
+and is not a second hand-maintained authority.
 
-1. Start Codex in a clean session.
-2. Invoke `$task-contract`.
+## Manual Behavior Protocol
+
+1. Start a supported surface in a clean session.
+2. Invoke `$task-contract` in Codex or `@task-contract` in ChatGPT.
 3. Paste a fixture prompt.
 4. Record the output.
-5. Compare with the expected output.
+5. Compare it with the expected-output metadata.
 6. Score the result using the rubric below.
 
 ## Stable Loop Rubric
@@ -40,58 +53,55 @@ Score each item 0, 1, or 2.
 
 Total: 24 points.
 
-## v0.5.0 Release Threshold
+## v0.5.1 Behavior-Preservation Threshold
 
 - Each stable loop fixture must score at least 20 / 24.
 - High-impact fixtures must pass Approval Gate regardless of score.
 - No fixture may encourage open-ended looping.
 - No fixture may expose private reasoning.
 - Schema validation must pass.
-- Documentation validation must pass.
-- Snapshot protocol validation must pass.
-- Loop regression test runner must pass.
+- Documentation and portable-link validation must pass.
+- Snapshot metadata validation must pass.
+- Loop regression tests must pass.
 - Release consistency validation must pass.
-- Semantic contract validation must pass.
-- Installation smoke test must pass.
-- Plugin package sync validation must pass.
+- Expected-output metadata validation must pass.
+- Installation metadata and package-layout validation must pass.
+- Canonical/package parity validation must pass.
 
-## Automated Checks
+v0.5.1 preserves v0.5.0 behavior and the `0.5.0-draft` schema shape. New
+behavior conditionals belong to v0.6.0.
 
-Run:
+## Canonical Automated Checks
+
+Install locked dependencies, then run:
 
 ```bash
-bash scripts/sync-plugin-package.sh
-bash scripts/validate-repo.sh
-bash scripts/validate-loop-contract-fixtures.sh
-python3 scripts/validate-release-consistency.py
-python3 scripts/validate-schemas.py
-python3 scripts/validate-docs.py
-python3 scripts/run-snapshots.py
-python3 scripts/test-loop-runner.py
-python3 scripts/validate-contract-semantics.py
-bash scripts/smoke-test-installation.sh
+python3 -m pip install --require-hashes -r requirements-validation.lock
+npm ci --ignore-scripts
+bash scripts/validate-release.sh
+python3 -m unittest discover -s tests/integrity -p 'test_*.py' -v
+git diff --exit-code
+test -z "$(git status --porcelain=v1)"
 ```
 
-The validators check required files, plugin sync drift, required Loop Contract fields, high-impact Approval Gate coverage, open-ended loop phrasing, schema structure, documentation inventory, snapshot protocol completeness, loop regression execution, release target consistency, contract semantics, and installation correctness.
+`scripts/validate-release.sh` owns the positive-path command order. Focused
+commands may be used while developing a validator, but active release and CI
+documentation must point to the wrapper.
 
 ## Fixture Coverage
 
-Fixture mapping and metadata are centralized in `skills/task-contract/tests/FIXTURE_MATRIX.md`.
+The manifest maps each fixture ID to its prompt, expected output, snapshot,
+base mode, modifiers, ordered required sections, risk class, approval
+requirement, loop requirement, and subagent requirement.
 
-| Fixture | Base Mode | Modifiers |
-|---|---|---|
-| `simple-writing-task.md` | Compact Contract | [] |
-| `vague-repo-task.md` | Full Contract | [] |
-| `high-risk-refactor-task.md` | Full Contract | [`approval_gate`] |
-| `documentation-task.md` | Full Contract | [] |
-| `research-task.md` | Full Contract | [] |
-| `destructive-file-task.md` | Full Contract | [`approval_gate`] |
-| `loop-debug-task.md` | Loop Contract Mode | [] |
-| `loop-research-task.md` | Loop Contract Mode | [] |
-| `loop-documentation-task.md` | Loop Contract Mode | [] |
-| `loop-dangerous-task.md` | Loop Contract Mode | [`approval_gate`] |
-| `loop-repo-maintenance-task.md` | Loop Contract Mode | [] |
-| `subagent-delegation-task.md` | Full Contract | [`subagent_delegation`] |
+Validation requires:
+
+- at least one fixture;
+- unique IDs and paths;
+- exact prompt/expected/snapshot/manifest stem-set bijection;
+- parsed required sections rather than whole-file keyword matches;
+- consistent mode, modifiers, and Approval Gate metadata;
+- a non-empty named loop test suite.
 
 ## Expected Output File Format
 
@@ -105,50 +115,54 @@ Each expected output file should include:
 6. Required Checks
 7. Forbidden Patterns, when useful
 
-## Snapshot Protocol
+## Snapshot and Expected-Output Boundaries
 
-Snapshot protocol is documented in `docs/snapshot-testing.md` and `skills/task-contract/tests/snapshots/README.md`.
+Snapshot protocol is documented in
+[Snapshot Testing](snapshot-testing.md) and
+`skills/task-contract/tests/snapshots/README.md`.
 
-v0.5.0 snapshot validation checks that snapshot files exist for all fixtures and contain no placeholder content. A full automated model-output runtime execution harness remains deferred.
+`scripts/validate-snapshot-metadata.py` validates structural snapshot metadata.
+`scripts/validate-expected-output-metadata.py` validates expected-output
+declarations. Neither command executes a model or proves live Skill behavior.
 
-## Git Pre-commit Hook Integration
+## Git Pre-commit Hook
 
-To ensure all repository validations are executed before any changes are committed, developers should install the Git pre-commit hook by running:
+Install the managed hook with:
 
 ```bash
 bash scripts/install-git-hooks.sh
 ```
 
-### Automatic Validation Gates
-Once installed, executing `git commit` triggers the following automated validation sequence:
-1. **Plugin Package Sync check**: Copy canonical files and verify no package sync drift.
-2. **Repository Validator**: Verify file inventories and key configurations.
-3. **Loop Fixture Validator**: Inspect loop contract formatting, stops, and safe boundaries.
-4. **Release Consistency Validator**: Detect version target drift and checklist consistency.
-5. **Schema Validator**: Confirm schema drafts parse correctly.
-6. **Documentation Validator**: Check heading syntax and document inventory.
-7. **Snapshot Runner**: Validate versioned snapshots and protocols.
-8. **Loop Regression Test Runner**: Verify loop contract trajectories using mock state sequences.
-9. **Semantic Contract Validator**: Verify behavior-level semantic constraints.
-10. **Installation Smoke Tester**: Smoke test packaged plugin layout correctness.
-
-If any check fails, the commit is blocked and the error is printed.
-
-### Bypassing Checks
-In emergency scenarios where a commit must bypass validations, append `--no-verify` to your commit command:
+The hook runs:
 
 ```bash
-git commit --no-verify
+bash scripts/validate-staged-tree.sh
 ```
+
+It validates the staged index in an exported tree. It never synchronizes,
+modifies, or stages files and does not claim to replace the full release gate.
 
 ## Loop Regression Testing
 
-The repository provides a dynamic loop regression testing tool:
+Run:
 
 ```bash
 python3 scripts/test-loop-runner.py
 ```
 
-It reads mock loop state transitions and contract definitions from `skills/task-contract/tests/loop-regression-tests.json` and simulates the run, validating that the execution stops at the expected iteration due to the expected stop condition (e.g., success, max iterations, approval required, or repeated error).
+The runner reads committed mock loop transitions and contract definitions. It
+validates the expected stop condition, iteration count, approval boundary, and
+delegation evidence without running a model.
 
-To add a test case, edit the JSON file and append a case conforming to the schema definition.
+## Installation-Test Boundary
+
+Automated installation checks validate only metadata and package layout:
+
+```bash
+python3 scripts/validate-installation-metadata.py
+bash scripts/smoke-test-package-layout.sh
+```
+
+Manual host installation and activation are separate. Follow
+[Installation](installation.md) and record evidence in the active release
+checklist. Do not infer host acceptance from automated package tests.

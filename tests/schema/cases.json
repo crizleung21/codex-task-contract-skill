@@ -1,0 +1,107 @@
+{
+  "cases": [
+    {
+      "id": "task-contract-compact-valid",
+      "schema": "schemas/task-contract.schema.json",
+      "instance": "tests/schema/valid/task-contract.compact.json",
+      "expected_valid": true
+    },
+    {
+      "id": "task-contract-full-valid",
+      "schema": "schemas/task-contract.schema.json",
+      "instance": "tests/schema/valid/task-contract.full.json",
+      "expected_valid": true
+    },
+    {
+      "id": "loop-contract-safe-valid",
+      "schema": "schemas/loop-contract.schema.json",
+      "instance": "tests/schema/valid/loop-contract.safe.json",
+      "expected_valid": true
+    },
+    {
+      "id": "subagent-contract-safe-valid",
+      "schema": "schemas/subagent-contract.schema.json",
+      "instance": "tests/schema/valid/subagent-contract.safe.json",
+      "expected_valid": true
+    },
+    {
+      "id": "expected-output-simple-valid",
+      "schema": "schemas/expected-output.schema.json",
+      "instance": "tests/schema/valid/expected-output.simple.json",
+      "expected_valid": true
+    },
+    {
+      "id": "plugin-local-invariants-valid",
+      "schema": "schemas/plugin-local-invariants.schema.json",
+      "instance": "tests/schema/valid/plugin-local-invariants.safe.json",
+      "expected_valid": true
+    },
+    {
+      "id": "release-config-valid",
+      "schema": "schemas/release-config.schema.json",
+      "instance": "tests/schema/valid/release-config.safe.json",
+      "expected_valid": true
+    },
+    {
+      "id": "fixture-manifest-valid",
+      "schema": "schemas/fixture-manifest.schema.json",
+      "instance": "tests/schema/valid/fixture-manifest.safe.json",
+      "expected_valid": true
+    },
+    {
+      "id": "task-contract-missing-base-mode",
+      "schema": "schemas/task-contract.schema.json",
+      "instance": "tests/schema/invalid/task-contract.missing-base-mode.json",
+      "expected_valid": false,
+      "expected_error": {
+        "validator": "required",
+        "instance_path": "$",
+        "diagnostic_code": "TASK_BASE_MODE_REQUIRED"
+      }
+    },
+    {
+      "id": "loop-contract-max-iterations-zero",
+      "schema": "schemas/loop-contract.schema.json",
+      "instance": "tests/schema/invalid/loop-contract.max-iterations-zero.json",
+      "expected_valid": false,
+      "expected_error": {
+        "validator": "minimum",
+        "instance_path": "$.max_iterations",
+        "diagnostic_code": "LOOP_MAX_ITERATIONS_MINIMUM"
+      }
+    },
+    {
+      "id": "expected-output-unknown-mode",
+      "schema": "schemas/expected-output.schema.json",
+      "instance": "tests/schema/invalid/expected-output.unknown-mode.json",
+      "expected_valid": false,
+      "expected_error": {
+        "validator": "enum",
+        "instance_path": "$.expected_base_mode",
+        "diagnostic_code": "EXPECTED_BASE_MODE_ENUM"
+      }
+    },
+    {
+      "id": "subagent-scope-boundary-string",
+      "schema": "schemas/subagent-contract.schema.json",
+      "instance": "tests/schema/invalid/subagent-contract.scope-boundary-string.json",
+      "expected_valid": false,
+      "expected_error": {
+        "validator": "type",
+        "instance_path": "$.scope_boundary",
+        "diagnostic_code": "SUBAGENT_SCOPE_BOUNDARY_TYPE"
+      }
+    },
+    {
+      "id": "fixture-manifest-empty",
+      "schema": "schemas/fixture-manifest.schema.json",
+      "instance": "tests/schema/invalid/fixture-manifest.empty.json",
+      "expected_valid": false,
+      "expected_error": {
+        "validator": "minItems",
+        "instance_path": "$.fixtures",
+        "diagnostic_code": "FIXTURE_MANIFEST_MIN_ITEMS"
+      }
+    }
+  ]
+}

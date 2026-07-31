@@ -4,13 +4,39 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-### Planned
+### v0.5.1 Integrity Patch
 
-- P2 roadmap items for v0.6.0 and later: official plugin schema validation, marketplace publishing guidance, full golden-output execution harness, automated changelog generation, and multi-skill expansion after v1.0.0 behavior freeze.
+Status: release-candidate. No v0.5.1 release, CI, manual host-acceptance, or reviewer
+gate is claimed complete.
 
-## [0.5.0] - Release Candidate
+#### Planned
+
+- Make canonical/package parity validation non-mutating in CI and staged-index
+  aware in pre-commit.
+- Add authoritative release configuration and evidence-backed release status.
+- Replace vacuous fixture, schema, and metadata checks with committed positive
+  and negative cases.
+- Replace installation claims with package-layout validation plus a separate
+  manual host acceptance check.
+- Make documentation links and validation wrappers portable.
+- Preserve the v0.5.0 tag and incomplete historical checklist without
+  retroactive evidence.
+
+Behavior and schema shape remain unchanged; schema version remains
+`0.5.0-draft`.
+
+P2 work remains future-only in `docs/roadmap.md`.
+
+## [0.5.0] - 2026-06-28
+
+Historical evidence:
+[GitHub Release v0.5.0](https://github.com/crizleung21/codex-task-contract-skill/releases/tag/v0.5.0)
+was published at `2026-06-28T06:47:02Z`. Its local lightweight tag resolves to
+`1f47e8bd676c56f7aeb07a8038a484e71587c71c`. The archived release checklist
+remains unchecked.
 
 ### Added
+
 - Semantic contract validator script `scripts/validate-contract-semantics.py`.
 - Release consistency validator script `scripts/validate-release-consistency.py`.
 - Installation smoke test script `scripts/smoke-test-installation.sh`.
@@ -18,6 +44,7 @@ All notable changes to this project will be documented in this file.
 - Subagent delegation usage examples to documentation.
 
 ### Changed
+
 - Upgraded release target and all active files to v0.5.0.
 - Normalized contract mode taxonomy across schemas, validators, fixtures, docs, and snapshots using `base_mode` and `modifiers`.
 - Strengthened `schemas/subagent-contract.schema.json` with allowed/forbidden paths and tools, handoff inputs, evidence requirements, merge policy, and failure policy.
@@ -27,6 +54,7 @@ All notable changes to this project will be documented in this file.
 ## [0.4.0] - Released
 
 ### Added
+
 - Multi-agent sub-contracting integration into the canonical task-contract Skill.
 - Release configuration file `config/release.json` for centralized versioning.
 - Behavior contract documentation `docs/behavior-contract.md`.
@@ -35,11 +63,45 @@ All notable changes to this project will be documented in this file.
 - Loop regression test runner in CI and local validation.
 
 ### Changed
+
 - Upgraded release target and all active files to v0.4.0.
 - Centralized validation scripts to read from release configuration.
 - Aligned plugin manifest schema (`schemas/plugin-local-invariants.schema.json`) and expected output mode enums.
 - Strengthened snapshot and loop contract validators to fail on placeholders.
 - Archived `docs/v0.3.0-release-checklist.md` to historical directory.
+
+## [0.3.2] - 2026-06-28
+
+Historical evidence: local lightweight tag `v0.3.2` resolves to
+`e92a42d70d279b39c6d671781a178d6178d723ae`; the tagged commit date is
+`2026-06-28T00:55:03+08:00`.
+
+### Added
+
+- Managed Git pre-commit hook installer.
+- Pre-commit validation for package sync, repository structure, loop fixtures,
+  schemas, docs, and snapshot metadata.
+- Hook setup and emergency bypass documentation.
+
+### Changed
+
+- Bumped the plugin package and repository validator target from v0.3.1 to
+  v0.3.2.
+
+## [0.3.1] - 2026-06-28
+
+Historical evidence: local lightweight tag `v0.3.1` resolves to
+`7b6afc7c4c54f8596cbb0c467ab1882cbd44b30a`; the tagged commit date is
+`2026-06-28T00:37:38+08:00`.
+
+### Changed
+
+- Removed stale implementation-plan and prior-release-checklist requirements
+  from active repository and documentation validation.
+- Synchronized packaged Skill reference wording with the v0.3.0 canonical
+  source.
+- Bumped the plugin package and repository validator target from v0.3.0 to
+  v0.3.1.
 
 ## [0.3.0] - Released
 

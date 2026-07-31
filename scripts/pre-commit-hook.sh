@@ -1,67 +1,25 @@
-#!/bin/bash
-# Pre-commit hook for codex-task-contract-skill
-echo "Running pre-commit repository validation gates..."
+#!/usr/bin/env bash
+set -euo pipefail
 
-# Execute the validation scripts
-bash scripts/sync-plugin-package.sh
-if [ $? -ne 0 ]; then
-  echo "ERROR: Plugin package sync failed."
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT=""
+
+for candidate in "$SCRIPT_DIR/.." "$SCRIPT_DIR/../.."; do
+  [[ -d "$candidate" ]] || continue
+  candidate="$(cd "$candidate" && pwd)"
+  discovered="$(git -C "$candidate" rev-parse --show-toplevel 2>/dev/null)" ||
+    continue
+  if [[ "$discovered" == "$candidate" &&
+    -f "$discovered/scripts/validate-staged-tree.sh" ]]; then
+    ROOT="$discovered"
+    break
+  fi
+done
+
+if [[ -z "$ROOT" ]]; then
+  echo "FAIL: repository root was not found." >&2
   exit 1
 fi
 
-bash scripts/validate-repo.sh
-if [ $? -ne 0 ]; then
-  echo "ERROR: Repository validation failed."
-  exit 1
-fi
-
-bash scripts/validate-loop-contract-fixtures.sh
-if [ $? -ne 0 ]; then
-  echo "ERROR: Loop fixture validation failed."
-  exit 1
-fi
-
-python3 scripts/validate-schemas.py
-if [ $? -ne 0 ]; then
-  echo "ERROR: Schema validation failed."
-  exit 1
-fi
-
-python3 scripts/validate-docs.py
-if [ $? -ne 0 ]; then
-  echo "ERROR: Documentation validation failed."
-  exit 1
-fi
-
-python3 scripts/run-snapshots.py
-if [ $? -ne 0 ]; then
-  echo "ERROR: Snapshot protocol validation failed."
-  exit 1
-fi
-
-python3 scripts/test-loop-runner.py
-if [ $? -ne 0 ]; then
-  echo "ERROR: Loop regression validation failed."
-  exit 1
-fi
-
-python3 scripts/validate-release-consistency.py
-if [ $? -ne 0 ]; then
-  echo "ERROR: Release consistency validation failed."
-  exit 1
-fi
-
-python3 scripts/validate-contract-semantics.py
-if [ $? -ne 0 ]; then
-  echo "ERROR: Semantic contract validation failed."
-  exit 1
-fi
-
-bash scripts/smoke-test-installation.sh
-if [ $? -ne 0 ]; then
-  echo "ERROR: Installation smoke test failed."
-  exit 1
-fi
-
-echo "All pre-commit checks passed successfully!"
-exit 0
+echo "Running non-mutating staged-tree validation gates..."
+exec bash "$ROOT/scripts/validate-staged-tree.sh"

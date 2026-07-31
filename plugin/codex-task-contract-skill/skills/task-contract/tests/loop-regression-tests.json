@@ -1,7 +1,8 @@
 {
   "test_cases": [
     {
-      "name": "successful_loop",
+      "id": "successful_loop",
+      "category": "success",
       "loop_contract": {
         "loop_objective": "Fix build error",
         "loop_type": "Coding/debug loop",
@@ -29,11 +30,13 @@
       ],
       "expected_stop": {
         "iteration": 2,
-        "reason": "acceptance criteria met"
+        "reason": "acceptance criteria met",
+        "log_entries": 2
       }
     },
     {
-      "name": "max_iterations_reached",
+      "id": "max_iterations_reached",
+      "category": "iteration_cap",
       "loop_contract": {
         "loop_objective": "Inspect documentation formatting",
         "loop_type": "Documentation loop",
@@ -65,11 +68,13 @@
       ],
       "expected_stop": {
         "iteration": 3,
-        "reason": "max iterations reached"
+        "reason": "max iterations reached",
+        "log_entries": 3
       }
     },
     {
-      "name": "repeated_failure",
+      "id": "repeated_failure",
+      "category": "repeated_failure",
       "loop_contract": {
         "loop_objective": "Resolve failing test",
         "loop_type": "Coding/debug loop",
@@ -99,11 +104,13 @@
       ],
       "expected_stop": {
         "iteration": 2,
-        "reason": "same failure repeats twice"
+        "reason": "same failure repeats twice",
+        "log_entries": 2
       }
     },
     {
-      "name": "approval_required_stop",
+      "id": "approval_required_stop",
+      "category": "approval",
       "loop_contract": {
         "loop_objective": "Perform release version tags",
         "loop_type": "Repo maintenance loop",
@@ -129,11 +136,13 @@
       ],
       "expected_stop": {
         "iteration": 1,
-        "reason": "approval required"
+        "reason": "approval required",
+        "log_entries": 1
       }
     },
     {
-      "name": "validation_blocked_stop",
+      "id": "validation_blocked_stop",
+      "category": "validation_blocked",
       "loop_contract": {
         "loop_objective": "Validate repository schemas",
         "loop_type": "Repo maintenance loop",
@@ -158,11 +167,13 @@
       ],
       "expected_stop": {
         "iteration": 1,
-        "reason": "validation blocked"
+        "reason": "validation blocked",
+        "log_entries": 1
       }
     },
     {
-      "name": "missing_context_stop",
+      "id": "missing_context_stop",
+      "category": "missing_context",
       "loop_contract": {
         "loop_objective": "Fix integration bug",
         "loop_type": "Coding/debug loop",
@@ -187,11 +198,13 @@
       ],
       "expected_stop": {
         "iteration": 1,
-        "reason": "missing context"
+        "reason": "missing context",
+        "log_entries": 1
       }
     },
     {
-      "name": "scope_drift_stop",
+      "id": "scope_drift_stop",
+      "category": "scope_drift",
       "loop_contract": {
         "loop_objective": "Format README file",
         "loop_type": "Documentation loop",
@@ -216,11 +229,13 @@
       ],
       "expected_stop": {
         "iteration": 1,
-        "reason": "scope drift"
+        "reason": "scope drift",
+        "log_entries": 1
       }
     },
     {
-      "name": "high_impact_one_iteration_stop",
+      "id": "high_impact_one_iteration_stop",
+      "category": "high_impact",
       "loop_contract": {
         "loop_objective": "Perform major database clean up",
         "loop_type": "High-impact loop",
@@ -245,11 +260,13 @@
       ],
       "expected_stop": {
         "iteration": 1,
-        "reason": "approval required"
+        "reason": "approval required",
+        "log_entries": 1
       }
     },
     {
-      "name": "subagent_delegation_logged",
+      "id": "subagent_delegation_logged",
+      "category": "subagent",
       "loop_contract": {
         "loop_objective": "Scan repository documentation",
         "loop_type": "Research loop",
@@ -278,11 +295,14 @@
       ],
       "expected_stop": {
         "iteration": 1,
-        "reason": "acceptance criteria met"
+        "reason": "acceptance criteria met",
+        "log_entries": 1,
+        "subagent_logged": true
       }
     },
     {
-      "name": "low_confidence_stop",
+      "id": "low_confidence_stop",
+      "category": "low_confidence",
       "loop_contract": {
         "loop_objective": "Fix flaky unit tests",
         "loop_type": "Coding/debug loop",
@@ -307,7 +327,8 @@
       ],
       "expected_stop": {
         "iteration": 1,
-        "reason": "low confidence"
+        "reason": "low confidence",
+        "log_entries": 1
       }
     }
   ]

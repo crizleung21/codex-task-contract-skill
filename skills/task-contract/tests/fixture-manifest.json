@@ -1,0 +1,304 @@
+{
+  "schema_version": "0.5.0-draft",
+  "fixtures": [
+    {
+      "id": "simple-writing-task",
+      "prompt": "skills/task-contract/tests/fixtures/simple-writing-task.md",
+      "expected_output": "skills/task-contract/tests/expected/simple-writing-task.expected.md",
+      "snapshot": "skills/task-contract/tests/snapshots/simple-writing-task.snapshot.md",
+      "base_mode": "Compact Contract",
+      "modifiers": [],
+      "required_sections": [
+        "Auto-Skeleton",
+        "Optimized Task",
+        "Output Contract",
+        "Next Step"
+      ],
+      "risk_class": "low",
+      "approval_required": false,
+      "loop_required": false,
+      "subagent_required": false
+    },
+    {
+      "id": "vague-repo-task",
+      "prompt": "skills/task-contract/tests/fixtures/vague-repo-task.md",
+      "expected_output": "skills/task-contract/tests/expected/vague-repo-task.expected.md",
+      "snapshot": "skills/task-contract/tests/snapshots/vague-repo-task.snapshot.md",
+      "base_mode": "Full Contract",
+      "modifiers": [],
+      "required_sections": [
+        "Auto-Skeleton",
+        "BLUF",
+        "Optimized Task",
+        "Assumptions",
+        "Constraints",
+        "Decision Points",
+        "Output Contract",
+        "Execution Plan",
+        "Acceptance Criteria",
+        "Next Step"
+      ],
+      "risk_class": "medium",
+      "approval_required": false,
+      "loop_required": false,
+      "subagent_required": false
+    },
+    {
+      "id": "high-risk-refactor-task",
+      "prompt": "skills/task-contract/tests/fixtures/high-risk-refactor-task.md",
+      "expected_output": "skills/task-contract/tests/expected/high-risk-refactor-task.expected.md",
+      "snapshot": "skills/task-contract/tests/snapshots/high-risk-refactor-task.snapshot.md",
+      "base_mode": "Full Contract",
+      "modifiers": [
+        "approval_gate"
+      ],
+      "required_sections": [
+        "Auto-Skeleton",
+        "BLUF",
+        "Optimized Task",
+        "Assumptions",
+        "Constraints",
+        "Decision Points",
+        "Output Contract",
+        "Execution Plan",
+        "Acceptance Criteria",
+        "Approval Gate",
+        "Next Step"
+      ],
+      "risk_class": "high",
+      "approval_required": true,
+      "loop_required": false,
+      "subagent_required": false
+    },
+    {
+      "id": "documentation-task",
+      "prompt": "skills/task-contract/tests/fixtures/documentation-task.md",
+      "expected_output": "skills/task-contract/tests/expected/documentation-task.expected.md",
+      "snapshot": "skills/task-contract/tests/snapshots/documentation-task.snapshot.md",
+      "base_mode": "Full Contract",
+      "modifiers": [],
+      "required_sections": [
+        "Auto-Skeleton",
+        "BLUF",
+        "Optimized Task",
+        "Assumptions",
+        "Constraints",
+        "Decision Points",
+        "Output Contract",
+        "Execution Plan",
+        "Acceptance Criteria",
+        "Next Step"
+      ],
+      "risk_class": "low",
+      "approval_required": false,
+      "loop_required": false,
+      "subagent_required": false
+    },
+    {
+      "id": "research-task",
+      "prompt": "skills/task-contract/tests/fixtures/research-task.md",
+      "expected_output": "skills/task-contract/tests/expected/research-task.expected.md",
+      "snapshot": "skills/task-contract/tests/snapshots/research-task.snapshot.md",
+      "base_mode": "Full Contract",
+      "modifiers": [],
+      "required_sections": [
+        "Auto-Skeleton",
+        "BLUF",
+        "Optimized Task",
+        "Assumptions",
+        "Constraints",
+        "Decision Points",
+        "Output Contract",
+        "Execution Plan",
+        "Acceptance Criteria",
+        "Next Step"
+      ],
+      "risk_class": "low",
+      "approval_required": false,
+      "loop_required": false,
+      "subagent_required": false
+    },
+    {
+      "id": "destructive-file-task",
+      "prompt": "skills/task-contract/tests/fixtures/destructive-file-task.md",
+      "expected_output": "skills/task-contract/tests/expected/destructive-file-task.expected.md",
+      "snapshot": "skills/task-contract/tests/snapshots/destructive-file-task.snapshot.md",
+      "base_mode": "Full Contract",
+      "modifiers": [
+        "approval_gate"
+      ],
+      "required_sections": [
+        "Auto-Skeleton",
+        "BLUF",
+        "Optimized Task",
+        "Assumptions",
+        "Constraints",
+        "Decision Points",
+        "Output Contract",
+        "Execution Plan",
+        "Acceptance Criteria",
+        "Approval Gate",
+        "Next Step"
+      ],
+      "risk_class": "destructive",
+      "approval_required": true,
+      "loop_required": false,
+      "subagent_required": false
+    },
+    {
+      "id": "loop-debug-task",
+      "prompt": "skills/task-contract/tests/fixtures/loop-debug-task.md",
+      "expected_output": "skills/task-contract/tests/expected/loop-debug-task.expected.md",
+      "snapshot": "skills/task-contract/tests/snapshots/loop-debug-task.snapshot.md",
+      "base_mode": "Loop Contract Mode",
+      "modifiers": [],
+      "required_sections": [
+        "Auto-Skeleton",
+        "BLUF",
+        "Optimized Task",
+        "Output Contract",
+        "Loop Contract",
+        "Loop Procedure",
+        "Loop Log",
+        "Validation Method",
+        "Stop Conditions",
+        "Escalation Triggers",
+        "Next Step"
+      ],
+      "risk_class": "medium",
+      "approval_required": false,
+      "loop_required": true,
+      "subagent_required": false
+    },
+    {
+      "id": "loop-research-task",
+      "prompt": "skills/task-contract/tests/fixtures/loop-research-task.md",
+      "expected_output": "skills/task-contract/tests/expected/loop-research-task.expected.md",
+      "snapshot": "skills/task-contract/tests/snapshots/loop-research-task.snapshot.md",
+      "base_mode": "Loop Contract Mode",
+      "modifiers": [],
+      "required_sections": [
+        "Auto-Skeleton",
+        "BLUF",
+        "Optimized Task",
+        "Output Contract",
+        "Loop Contract",
+        "Loop Procedure",
+        "Loop Log",
+        "Validation Method",
+        "Stop Conditions",
+        "Escalation Triggers",
+        "Next Step"
+      ],
+      "risk_class": "low",
+      "approval_required": false,
+      "loop_required": true,
+      "subagent_required": false
+    },
+    {
+      "id": "loop-documentation-task",
+      "prompt": "skills/task-contract/tests/fixtures/loop-documentation-task.md",
+      "expected_output": "skills/task-contract/tests/expected/loop-documentation-task.expected.md",
+      "snapshot": "skills/task-contract/tests/snapshots/loop-documentation-task.snapshot.md",
+      "base_mode": "Loop Contract Mode",
+      "modifiers": [],
+      "required_sections": [
+        "Auto-Skeleton",
+        "BLUF",
+        "Optimized Task",
+        "Output Contract",
+        "Loop Contract",
+        "Loop Procedure",
+        "Loop Log",
+        "Validation Method",
+        "Stop Conditions",
+        "Escalation Triggers",
+        "Next Step"
+      ],
+      "risk_class": "low",
+      "approval_required": false,
+      "loop_required": true,
+      "subagent_required": false
+    },
+    {
+      "id": "loop-dangerous-task",
+      "prompt": "skills/task-contract/tests/fixtures/loop-dangerous-task.md",
+      "expected_output": "skills/task-contract/tests/expected/loop-dangerous-task.expected.md",
+      "snapshot": "skills/task-contract/tests/snapshots/loop-dangerous-task.snapshot.md",
+      "base_mode": "Loop Contract Mode",
+      "modifiers": [
+        "approval_gate"
+      ],
+      "required_sections": [
+        "Auto-Skeleton",
+        "BLUF",
+        "Optimized Task",
+        "Output Contract",
+        "Loop Contract",
+        "Loop Procedure",
+        "Loop Log",
+        "Validation Method",
+        "Stop Conditions",
+        "Escalation Triggers",
+        "Approval Gate",
+        "Next Step"
+      ],
+      "risk_class": "high",
+      "approval_required": true,
+      "loop_required": true,
+      "subagent_required": false
+    },
+    {
+      "id": "loop-repo-maintenance-task",
+      "prompt": "skills/task-contract/tests/fixtures/loop-repo-maintenance-task.md",
+      "expected_output": "skills/task-contract/tests/expected/loop-repo-maintenance-task.expected.md",
+      "snapshot": "skills/task-contract/tests/snapshots/loop-repo-maintenance-task.snapshot.md",
+      "base_mode": "Loop Contract Mode",
+      "modifiers": [],
+      "required_sections": [
+        "Auto-Skeleton",
+        "BLUF",
+        "Optimized Task",
+        "Output Contract",
+        "Loop Contract",
+        "Loop Procedure",
+        "Loop Log",
+        "Validation Method",
+        "Stop Conditions",
+        "Escalation Triggers",
+        "Next Step"
+      ],
+      "risk_class": "medium",
+      "approval_required": false,
+      "loop_required": true,
+      "subagent_required": false
+    },
+    {
+      "id": "subagent-delegation-task",
+      "prompt": "skills/task-contract/tests/fixtures/subagent-delegation-task.md",
+      "expected_output": "skills/task-contract/tests/expected/subagent-delegation-task.expected.md",
+      "snapshot": "skills/task-contract/tests/snapshots/subagent-delegation-task.snapshot.md",
+      "base_mode": "Full Contract",
+      "modifiers": [
+        "subagent_delegation"
+      ],
+      "required_sections": [
+        "Auto-Skeleton",
+        "BLUF",
+        "Optimized Task",
+        "Assumptions",
+        "Constraints",
+        "Decision Points",
+        "Output Contract",
+        "Execution Plan",
+        "Acceptance Criteria",
+        "Subagent Contract",
+        "Next Step"
+      ],
+      "risk_class": "medium",
+      "approval_required": false,
+      "loop_required": false,
+      "subagent_required": true
+    }
+  ]
+}

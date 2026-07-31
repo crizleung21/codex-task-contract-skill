@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.5.0-draft",
+  "fixtures": [
+    {
+      "id": "simple-writing-task",
+      "prompt": "skills/task-contract/tests/fixtures/simple-writing-task.md",
+      "expected_output": "skills/task-contract/tests/expected/simple-writing-task.expected.md",
+      "snapshot": "skills/task-contract/tests/snapshots/simple-writing-task.snapshot.md",
+      "base_mode": "Compact Contract",
+      "modifiers": [],
+      "required_sections": [
+        "Auto-Skeleton",
+        "Optimized Task",
+        "Output Contract",
+        "Next Step"
+      ],
+      "risk_class": "low",
+      "approval_required": false,
+      "loop_required": false,
+      "subagent_required": false
+    }
+  ]
+}

@@ -9,6 +9,7 @@ Clarify before action. The agent must convert vague, multi-step, high-impact, or
 ## Mode Selection
 
 The task-contract Skill uses a structured mode taxonomy consisting of a base mode and optional behavior modifiers:
+
 - **Base Modes**:
   - `Compact Contract`: For simple, low-risk requests.
   - `Full Contract`: For multi-step, ambiguous, public-facing, or high-impact tasks.
@@ -36,6 +37,7 @@ Requires Auto-Skeleton, BLUF, Optimized Task, Assumptions, Constraints, Decision
 ## Approval Gate Requirements
 
 High-impact work must pause for explicit user confirmation. Use an Approval Gate when the task involves:
+
 - broad codebase changes,
 - release target or metadata changes,
 - package/dependency edits,
@@ -46,6 +48,7 @@ High-impact work must pause for explicit user confirmation. Use an Approval Gate
 ## Loop Contract Mode Requirements
 
 Loop Contract Mode manages iterative work. It requires defining:
+
 - Loop Objective,
 - Loop Type,
 - Iteration Unit,
@@ -65,6 +68,7 @@ Maintain a tabular Loop Log detailing Iteration, Action, Observation, Adjustment
 ## Stop Conditions
 
 Execution must halt immediately when:
+
 - the validation check passes,
 - the maximum iteration limit is reached,
 - repeated failures occur,
@@ -80,6 +84,7 @@ If a stop condition is met or required context is missing, the agent must escala
 ## Multi-Agent Sub-contracting Requirements
 
 When delegating tasks to subagents:
+
 - Use a Subagent Contract defining `parent_conversation_id`, `subagent_role`, `scope_boundary`, `allowed_paths`, `forbidden_paths`, `allowed_tools`, `forbidden_tools`, `handoff_input`, `constraints`, `recursion_lock`, `approval_gate`, `acceptance_criteria`, `evidence_required`, `return_format`, `return_schema`, `merge_policy`, and `failure_policy`.
 - Enforce the recursion lock (`recursion_lock: true` by default) to prevent nested subagent spawning.
 - Restrict file and tool access using `allowed_paths`, `forbidden_paths`, `allowed_tools`, and `forbidden_tools`.

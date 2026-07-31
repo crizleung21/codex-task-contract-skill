@@ -3,6 +3,7 @@
 Mode: Full Contract with Subagent Delegation
 Base Mode: Full Contract
 Modifiers:
+
   - subagent_delegation
 
 ## Required Sections

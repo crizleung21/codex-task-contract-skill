@@ -1,0 +1,18 @@
+{
+  "config": {
+    "default": true,
+    "MD007": false,
+    "MD013": false,
+    "MD024": {
+      "siblings_only": true
+    },
+    "MD026": false,
+    "MD033": false,
+    "MD041": false
+  },
+  "globs": [
+    "**/*.md",
+    "!node_modules/**",
+    "!plugin/codex-task-contract-skill/skills/task-contract/**"
+  ]
+}

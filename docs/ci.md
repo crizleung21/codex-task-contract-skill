@@ -1,8 +1,9 @@
 # CI
 
-Status: v0.5.0 CI guide.
+Status: active v0.5.1 integrity-patch CI guide.
 
-The CI workflow must mirror the local release validation sequence as closely as possible.
+CI validates the exact committed checkout. It must not synchronize, rewrite, or
+stage repository files.
 
 ## Workflow
 
@@ -11,49 +12,57 @@ The CI workflow must mirror the local release validation sequence as closely as 
 ```
 
 The workflow runs on:
+
 - push;
 - pull request;
 - workflow dispatch.
 
-## CI Steps
+It must declare read-only repository permissions, a bounded job timeout, pinned
+runtime versions, reviewed immutable action SHAs, and `fetch-depth: 0`.
+Release-history validation needs the committed tag graph; a shallow checkout
+cannot prove baseline-tag immutability or candidate/final ancestry.
 
-The workflow runs the following validation sequence:
+## Canonical CI Sequence
 
-```bash
-bash scripts/sync-plugin-package.sh
-bash scripts/validate-repo.sh
-bash scripts/validate-loop-contract-fixtures.sh
-python3 scripts/validate-release-consistency.py
-python3 scripts/validate-schemas.py
-python3 scripts/validate-docs.py
-python3 scripts/run-snapshots.py
-python3 scripts/test-loop-runner.py
-python3 scripts/validate-contract-semantics.py
-bash scripts/smoke-test-installation.sh
-```
-
-## Local Parity
-
-Before release, run the same commands locally from the repository root:
+CI installs locked dependencies, then calls the same canonical wrapper used by
+local release review:
 
 ```bash
-bash scripts/sync-plugin-package.sh
-bash scripts/validate-repo.sh
-bash scripts/validate-loop-contract-fixtures.sh
-python3 scripts/validate-release-consistency.py
-python3 scripts/validate-schemas.py
-python3 scripts/validate-docs.py
-python3 scripts/run-snapshots.py
-python3 scripts/test-loop-runner.py
-python3 scripts/validate-contract-semantics.py
-bash scripts/smoke-test-installation.sh
-git status
+python3 -m pip install --require-hashes -r requirements-validation.lock
+npm ci --ignore-scripts
+bash scripts/validate-release.sh
+python3 -m unittest discover -s tests/integrity -p 'test_*.py' -v
+git diff --exit-code
+test -z "$(git status --porcelain=v1)"
 ```
+
+There is no CI package-sync step. Canonical/package drift must fail validation
+against the committed checkout.
+
+## Local Release Parity
+
+Run the same sequence from a detached checkout of the exact release-candidate
+commit. Local release review and CI both use `scripts/validate-release.sh`;
+neither maintains a separate positive-path command list.
+
+Contributor pre-commit validation is intentionally different:
+
+```bash
+bash scripts/validate-staged-tree.sh
+```
+
+It validates the staged index through an exported staged tree and does not
+replace the full CI or release gate.
 
 ## Network Boundary
 
-v0.5.0 validation should use committed repository files only. Validation must not require network access.
+Dependency installation may use the configured package sources. After locked
+Python and Node dependencies are installed, repository validation must use
+committed files only and require no network access.
 
-## Release Gate
+## Evidence Boundary
 
-A v0.5.0 tag should not be created until the latest CI run is green and local validation has passed after plugin package sync.
+A green workflow is necessary but not sufficient for release. Record the CI
+URL and exact commit in the active checklist. Manual host acceptance,
+clean-tree evidence, final release-status consistency, and human approval are
+separate gates and remain pending until independently recorded.

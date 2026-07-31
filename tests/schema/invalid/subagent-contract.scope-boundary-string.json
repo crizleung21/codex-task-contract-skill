@@ -1,0 +1,34 @@
+{
+  "schema_version": "0.5.0-draft",
+  "parent_conversation_id": "parent-001",
+  "subagent_role": "Documentation auditor",
+  "scope_boundary": "docs/ only",
+  "allowed_paths": [
+    "docs/"
+  ],
+  "forbidden_paths": [
+    "schemas/"
+  ],
+  "allowed_tools": [
+    "read"
+  ],
+  "forbidden_tools": [
+    "write"
+  ],
+  "acceptance_criteria": [
+    "Return file evidence."
+  ],
+  "constraints": [
+    "Read-only"
+  ],
+  "recursion_lock": true,
+  "approval_gate": {
+    "required": false
+  },
+  "evidence_required": [
+    "File paths"
+  ],
+  "return_format": "Markdown report",
+  "merge_policy": "parent_only",
+  "failure_policy": "escalate_to_parent"
+}

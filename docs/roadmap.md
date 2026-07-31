@@ -67,7 +67,13 @@ Release goal: integrate multi-agent subagent delegation support, incorporate loo
 
 ## v0.5.0 — Behavior Validation, Mode Taxonomy, and Subagent Boundary Hardening
 
-Status: release candidate.
+Status: tagged historical baseline.
+
+Evidence:
+[GitHub Release v0.5.0](https://github.com/crizleung21/codex-task-contract-skill/releases/tag/v0.5.0)
+was published at `2026-06-28T06:47:02Z`. The immutable lightweight tag resolves
+to `1f47e8bd676c56f7aeb07a8038a484e71587c71c`. The original checklist is
+preserved as incomplete historical evidence.
 
 Release goal: normalize contract mode taxonomy, implement semantic contract validation, centralize release target validation, verify installation with smoke testing, and harden subagent boundaries.
 
@@ -79,16 +85,57 @@ Release goal: normalize contract mode taxonomy, implement semantic contract vali
 - Hardened Subagent delegation policy and markdown templates.
 - Installation smoke test script for packaging verification.
 
-## Deferred (Roadmap for v0.6.0 and later)
+## v0.5.1 — Integrity Patch
 
-- Official plugin schema validation after authoritative source confirmation.
-- Marketplace publishing guide.
-- Full live execution integration (Golden Output Harness).
-- Automated changelog generator.
-- Contract schema freeze (target: v1.0.0).
+Status: active release-candidate target.
+
+Release goal: make validation, package parity, installation evidence,
+portability, and release status trustworthy without changing public
+task-contract behavior or the `0.5.0-draft` schema shape.
+
+- Non-mutating CI and release validation.
+- Staged-index pre-commit validation.
+- Authoritative release configuration and evidence lifecycle.
+- Non-vacuous fixture and schema validation.
+- Portable documentation links and CWD-safe wrappers.
+- Deterministic Markdown tooling.
+- Package-layout truth separated from manual host acceptance.
+- Historical release reconciliation.
+
+## v0.6.0 — Behavior Hardening
+
+Status: planned after v0.5.1 is released.
+
+- Canonical machine-readable behavior matrix.
+- Deterministic clarification, blocking, approval, resume, completion, stop,
+  and escalation states.
+- Gate-before-action enforcement.
+- Actual Result and Deliverable execution path.
+- Conditional schema alignment under `0.6.0-draft`.
+- Template consolidation and honest subagent boundaries.
+- Precise explicit-first activation and progressive disclosure.
+- Reviewer-attested offline captured-output regression evidence.
+
+## P2 — Future Only
+
+P2 items do not block v0.5.1 or v0.6.0 unless separately approved:
+
+- Live online model execution in CI and repeated statistical activation
+  evaluation.
+- Mutating-loop rollback, checkpoints, and idempotency framework.
+- Time, token, and tool-call budgets.
+- Contract IDs, revisions, and approval-provenance protocol.
+- Nondeterministic-validation and flaky-test policy.
+- Property-based contract testing.
+- Contract Linter CLI and contract profile presets.
+- Public marketplace publishing guide.
+- Automated changelog generation.
+- v1.0 behavior/schema freeze.
 - General multi-skill orchestration.
 
 ## v1.0.0 — Stable Contract
+
+Status: future.
 
 - Freeze core output schema.
 - Publish stable behavior spec.
